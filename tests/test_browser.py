@@ -125,3 +125,22 @@ def test_responsive_layout_and_touch_targets(registration_page, width):
     page.get_by_label('Password', exact=True).fill('Ab1!xy')
     page.get_by_role('button', name='Register', exact=True).click()
     expect(page.get_by_role('status')).to_contain_text('Registration successful')
+
+
+def test_password_requirements_explain_progress(registration_page):
+    page = registration_page
+    requirements = page.get_by_role('listitem')
+    password = page.get_by_label('Password', exact=True)
+    labels = ['At least 6 characters', 'One uppercase letter (A–Z)',
+              'One lowercase letter (a–z)', 'One number (0–9)',
+              'One special character (e.g. !, @, #)']
+    password.fill('Abcde1 ')
+    for index, label in enumerate(labels):
+        state = 'met' if index < 4 else 'not yet met'
+        expect(requirements.nth(index)).to_have_accessible_name(f'{label}: {state}')
+    password.fill('Ab1!xy')
+    for index, label in enumerate(labels):
+        expect(requirements.nth(index)).to_have_accessible_name(f'{label}: met')
+    password.fill('')
+    for index, label in enumerate(labels):
+        expect(requirements.nth(index)).to_have_accessible_name(f'{label}: not yet met')
