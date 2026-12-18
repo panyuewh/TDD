@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/register.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <h1>Create account</h1>
+    <form action="/register" method="post" novalidate>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+      </div>
+      <button id="register" type="submit" disabled>Register</button>
+    </form>
+  </main>
+</body>
+</html>
