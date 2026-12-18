@@ -107,10 +107,47 @@ let password_toggle page =
   Expect.to_have_attribute "aria-pressed" ~value:"false" show;
   Expect.to_be_empty (Page.get_by_role page `Status)
 
+let responsive_layout page =
+  List.iter (fun width ->
+    Page.set_viewport_size page (width, 900);
+    let fits = Page.evaluate page {js|() => {
+      const card = document.querySelector('.card').getBoundingClientRect();
+      const u = document.querySelector('#username').getBoundingClientRect();
+      const p = document.querySelector('#password').getBoundingClientRect();
+      const t = document.querySelector('#toggle-password').getBoundingClientRect();
+      const b = document.querySelector('#register').getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth && card.x >= 12
+        && card.right <= innerWidth - 12 && card.width <= 520
+        && u.height >= 44 && p.height >= 44 && b.height >= 44
+        && t.width >= 44 && t.height >= 44 && u.bottom < p.top && p.bottom < b.top
+        && Math.abs(u.width - b.width) < 2;
+    }|js} |> Js.to_bool in
+    Alcotest.(check bool) (Printf.sprintf "layout at %d pixels" width) true fits
+  ) [320; 375; 768; 1280];
+  let username = Page.get_by_label page "Username" ~exact:true in
+  Locator.focus username;
+  let focus_visible = Page.evaluate page {js|() => {
+    const style = getComputedStyle(document.activeElement);
+    return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+  }|js} |> Js.to_bool in
+  Alcotest.(check bool) "visible keyboard focus" true focus_visible;
+  let save name =
+    let channel = open_out_bin name in
+    Fun.protect ~finally:(fun () -> close_out channel) (fun () ->
+      output_string channel (Page.screenshot ~full_page:true page)) in
+  save "desktop.png";
+  Page.set_viewport_size page (375, 812);
+  save "mobile.png";
+  Locator.fill "Alice1" username;
+  Locator.fill "Aa1!aa" (Page.get_by_label page "Password" ~exact:true);
+  Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
+  Expect.to_contain_text "Registration successful." (Page.get_by_role page `Status)
+
 let () = Alcotest.run "Browser (real Chromium)" ["registration", [
   Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page);
   Alcotest.test_case "live validation enables and disables Register" `Quick (with_page live_validation);
   Alcotest.test_case "success, server rejection and correction feedback" `Quick (with_page submission_feedback);
   Alcotest.test_case "accessible guidance and live password requirements" `Quick (with_page guidance);
-  Alcotest.test_case "password visibility button preserves value and supports keyboard" `Quick (with_page password_toggle)
+  Alcotest.test_case "password visibility button preserves value and supports keyboard" `Quick (with_page password_toggle);
+  Alcotest.test_case "responsive card, touch targets, focus and mobile registration" `Quick (with_page responsive_layout)
 ]]
