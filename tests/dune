@@ -1,0 +1,4 @@
+(tests
+ (names prerequisite)
+ (libraries alcotest playwright eio_main)
+ (action (run %{test} --verbose)))

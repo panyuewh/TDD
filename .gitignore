@@ -56,3 +56,7 @@ _build/
 # OCaml dependency locks
 *.opam.locked
 dune.lock/
+
+# Browser runtime and generated screenshots
+.runtime/
+test-results/
