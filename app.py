@@ -1,7 +1,7 @@
 import re
 import string
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
@@ -20,6 +20,19 @@ def valid_password(password):
     )
 
 
-@app.get('/')
+@app.route('/', methods=['GET', 'POST'])
 def register():
-    return render_template('register.html')
+    username = ''
+    errors = {}
+    success = False
+    if request.method == 'POST':
+        username = request.form.get('username', '')
+        password = request.form.get('password', '')
+        if not valid_username(username):
+            errors['username'] = 'Use only ASCII letters and numbers.'
+        if not valid_password(password):
+            errors['password'] = 'Password must meet all five requirements.'
+        success = not errors
+    return render_template(
+        'register.html', username=username, errors=errors, success=success
+    ), 400 if errors else 200
