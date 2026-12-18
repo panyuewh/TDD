@@ -77,3 +77,22 @@ def test_browser_matches_ascii_rules(registration_page):
     for punctuation in string.punctuation:
         password.fill('Ab1xy' + punctuation)
         expect(register).to_be_enabled()
+
+
+def test_password_visibility_toggle_preserves_value_and_validity(registration_page):
+    page = registration_page
+    password = page.get_by_label('Password', exact=True)
+    password.fill('Ab1!xy')
+    page.get_by_label('Username', exact=True).fill('Alice123')
+    toggle = page.get_by_role('button', name='Show password', exact=True)
+    toggle.click()
+    expect(password).to_have_attribute('type', 'text')
+    expect(password).to_have_value('Ab1!xy')
+    toggle = page.get_by_role('button', name='Hide password', exact=True)
+    expect(toggle).to_have_attribute('aria-pressed', 'true')
+    expect(page.get_by_role('button', name='Register', exact=True)).to_be_enabled()
+    toggle.press('Space')
+    expect(password).to_have_attribute('type', 'password')
+    expect(password).to_have_value('Ab1!xy')
+    expect(page.get_by_role('button', name='Show password', exact=True)).to_have_attribute('aria-pressed', 'false')
+    expect(page.get_by_role('status')).to_have_count(0)
