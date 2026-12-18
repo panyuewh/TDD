@@ -96,3 +96,32 @@ def test_password_visibility_toggle_preserves_value_and_validity(registration_pa
     expect(password).to_have_value('Ab1!xy')
     expect(page.get_by_role('button', name='Show password', exact=True)).to_have_attribute('aria-pressed', 'false')
     expect(page.get_by_role('status')).to_have_count(0)
+
+
+import pytest
+
+
+@pytest.mark.parametrize('width', [320, 390, 1280])
+def test_responsive_layout_and_touch_targets(registration_page, width):
+    page = registration_page
+    page.set_viewport_size({'width': width, 'height': 900})
+    main = page.get_by_role('main').bounding_box()
+    assert main is not None
+    assert main['width'] <= 600
+    assert abs(main['x'] + main['width'] / 2 - width / 2) <= 2
+    username = page.get_by_label('Username', exact=True).bounding_box()
+    password = page.get_by_label('Password', exact=True).bounding_box()
+    register = page.get_by_role('button', name='Register', exact=True).bounding_box()
+    toggle = page.get_by_role('button', name='Show password', exact=True).bounding_box()
+    for box in (username, password, register, toggle):
+        assert box['height'] >= 44
+        assert box['x'] >= 0
+        assert box['x'] + box['width'] <= width
+    assert username['y'] + username['height'] < password['y']
+    assert password['y'] + password['height'] < register['y']
+    assert abs(register['width'] - username['width']) <= 2
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.get_by_label('Username', exact=True).fill('Mobile123')
+    page.get_by_label('Password', exact=True).fill('Ab1!xy')
+    page.get_by_role('button', name='Register', exact=True).click()
+    expect(page.get_by_role('status')).to_contain_text('Registration successful')
