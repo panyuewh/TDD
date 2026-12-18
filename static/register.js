@@ -25,6 +25,15 @@ function updateValidity(event) {
     if (field.value || event?.target === field) {
       field.setAttribute('aria-invalid', String(!valid));
     }
+    if (valid) {
+      const errorId = `${field.id}-error`;
+      document.getElementById(errorId)?.remove();
+      const descriptions = field.getAttribute('aria-describedby').split(' ');
+      field.setAttribute('aria-describedby', descriptions.filter(id => id !== errorId).join(' '));
+    }
+  }
+  if (!document.querySelector('.field-error')) {
+    document.querySelector('[role="alert"]')?.remove();
   }
 }
 
