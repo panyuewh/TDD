@@ -13,5 +13,5 @@
 (test
  (name backend)
  (modules backend)
- (libraries registration_app alcotest)
+ (libraries registration_app alcotest str)
  (action (run %{test} --verbose)))
