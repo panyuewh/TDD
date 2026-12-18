@@ -15,7 +15,12 @@
       <p id="username-help">Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces or symbols.</p>
       <p id="username-error" class="field-error" aria-live="polite"></p>
       <label for="password">Password</label>
+      <div class="password-field">
       <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-requirements" required>
+      <button id="toggle-password" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password" title="Show password">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      </div>
       <ul id="password-requirements">
         <li><span class="requirement-state"></span>At least 6 characters</li>
         <li><span class="requirement-state"></span>One uppercase ASCII letter (A–Z)</li>
