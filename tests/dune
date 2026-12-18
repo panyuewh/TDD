@@ -15,3 +15,13 @@
 (rule
  (alias runtest)
  (action (run %{exe:smoke.exe} --verbose)))
+(executable
+ (name browser)
+ (modules browser)
+ (libraries browser_test_support registration_app alcotest playwright eio_main))
+(rule
+ (alias runtest-browser)
+ (action (run %{exe:browser.exe} --verbose)))
+(alias
+ (name runtest)
+ (deps (alias runtest-browser)))
