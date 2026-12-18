@@ -28,13 +28,16 @@ prompt, and wireframe for your own project.
 Use OCaml 5.2+, Dune 3.21+, and Node.js 20+ on Linux. From the project root, run:
 
 ```sh
-dune build @pkg-install
+ALL_PROXY=socks5h://127.0.0.1:1080 \
+HTTPS_PROXY=socks5h://127.0.0.1:1080 \
+HTTP_PROXY=socks5h://127.0.0.1:1080 dune build @pkg-install
 ./tools/setup-browser.sh
 ```
 
 Dune manages the OCaml packages. The setup script installs the matching Playwright
 driver and Chromium through the local SOCKS proxy at `127.0.0.1:1080`, then verifies
-a headed browser session. It also requires `curl`, `openssl`, `tar`, and `unzip`.
+a headed browser session. A working display (`DISPLAY`) is required; on a server,
+use `xvfb-run -a` for a virtual display. It also requires `curl`, `openssl`, `tar`, and `unzip`.
 
 ### 2. Initialize Git
 
@@ -72,21 +75,20 @@ dune build @runtest-backend --force
 dune build @runtest-browser --force
 ```
 
-Browser tests run headless by default. To open visible browser windows:
+Run everything with `dune runtest --force`. Both test aliases print verbose
+Alcotest results. The browser alias first verifies the OCaml runtime and a real
+headed Chromium session, then runs the registration tests in headless Chromium.
+Missing runtime or browser prerequisites fail the suite.
+
+To watch all registration tests in headed Chromium:
 
 ```sh
-REGISTRATION_HEADED=1 dune build @runtest-browser --force
+REGISTRATION_HEADED=1 dune runtest --force
 ```
 
-Or pass `--headed` directly to the browser test runner:
-
-```sh
-dune exec tests/browser.exe -- --headed --verbose
-```
-
-Dune's `build` command does not accept custom flags such as `--headed`.
-Headed mode requires a graphical display. Both test suites print verbose results.
-Run everything with `dune runtest --force`.
+Browser tests start the Eio/cohttp-eio application on an ephemeral local port and
+close the server and browser even when a test fails. Screenshots are generated at
+`_build/default/tests/desktop.png` and `_build/default/tests/mobile.png`.
 
 To see the complete TDD development history:
 
