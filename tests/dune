@@ -25,3 +25,13 @@
 (alias
  (name runtest)
  (deps (alias runtest-browser)))
+(executable
+ (name backend)
+ (modules backend)
+ (libraries registration_app alcotest str))
+(rule
+ (alias runtest-backend)
+ (action (run %{exe:backend.exe} --verbose)))
+(alias
+ (name runtest)
+ (deps (alias runtest-backend)))
