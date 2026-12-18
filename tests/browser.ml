@@ -68,8 +68,29 @@ let submission_feedback page =
   }|js} |> ignore;
   Expect.to_contain_text "Password needs at least 6 characters" (Page.get_by_role page `Status)
 
+let guidance page =
+  let username = Page.get_by_label page "Username" ~exact:true in
+  let password = Page.get_by_label page "Password" ~exact:true in
+  Expect.to_have_accessible_description_regex "/ASCII letters.*digits/" username;
+  Expect.to_have_accessible_description_regex "/6 characters.*uppercase.*lowercase.*digit.*punctuation/" password;
+  Expect.to_have_count 5 (Page.locator page "#password-requirements li");
+  Expect.to_have_count 0 (Page.locator page "#password-requirements li[data-met=true]");
+  Locator.fill "Aa1!aa" password;
+  Expect.to_have_count 5 (Page.locator page "#password-requirements li[data-met=true]");
+  Expect.to_contain_text "Met:" (Page.locator page "#password-requirements");
+  Locator.fill "aaaa1!" password;
+  Expect.to_have_count 4 (Page.locator page "#password-requirements li[data-met=true]");
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Locator.fill "Alice Bob" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Expect.to_contain_text "Use only ASCII letters and digits." (Page.locator page "#username-error");
+  Locator.fill "Alice1" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Expect.to_be_empty (Page.locator page "#username-error")
+
 let () = Alcotest.run "Browser (real Chromium)" ["registration", [
   Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page);
   Alcotest.test_case "live validation enables and disables Register" `Quick (with_page live_validation);
-  Alcotest.test_case "success, server rejection and correction feedback" `Quick (with_page submission_feedback)
+  Alcotest.test_case "success, server rejection and correction feedback" `Quick (with_page submission_feedback);
+  Alcotest.test_case "accessible guidance and live password requirements" `Quick (with_page guidance)
 ]]
