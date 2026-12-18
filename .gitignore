@@ -60,3 +60,7 @@ dune.lock/
 # Browser runtime and generated screenshots
 .runtime/
 test-results/
+
+# Screenshots from running the browser test executable at the project root
+/desktop.png
+/mobile.png
