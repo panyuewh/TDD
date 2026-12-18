@@ -1,3 +1,6 @@
+import string
+
+import pytest
 from playwright.sync_api import expect
 
 
@@ -73,7 +76,6 @@ def test_browser_matches_ascii_rules(registration_page):
                          ('A1!💫💫x', True)]:
         password.fill(value)
         assert register.is_enabled() is valid, value
-    import string
     for punctuation in string.punctuation:
         password.fill('Ab1xy' + punctuation)
         expect(register).to_be_enabled()
@@ -96,9 +98,6 @@ def test_password_visibility_toggle_preserves_value_and_validity(registration_pa
     expect(password).to_have_value('Ab1!xy')
     expect(page.get_by_role('button', name='Show password', exact=True)).to_have_attribute('aria-pressed', 'false')
     expect(page.get_by_role('status')).to_have_count(0)
-
-
-import pytest
 
 
 @pytest.mark.parametrize('width', [320, 390, 1280])

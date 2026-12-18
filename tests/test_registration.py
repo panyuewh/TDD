@@ -1,4 +1,9 @@
 import importlib.util
+import string
+
+import pytest
+
+import app as registration
 
 
 def test_registration_page():
@@ -10,10 +15,6 @@ def test_registration_page():
     html = response.get_data(as_text=True)
     for text in ('Create account', 'Username', 'Password', 'Register'):
         assert text in html
-
-
-import pytest
-import app as registration
 
 
 @pytest.mark.parametrize(('username', 'expected'), [
@@ -43,7 +44,7 @@ def test_password_rules(password, expected):
     assert validator(password) is expected
 
 
-@pytest.mark.parametrize('special', __import__('string').punctuation)
+@pytest.mark.parametrize('special', string.punctuation)
 def test_all_ascii_punctuation_is_accepted(special):
     validator = getattr(registration, 'valid_password', None)
     assert callable(validator), 'Password validation is missing'
