@@ -1,4 +1,11 @@
 (tests
  (names prerequisite)
+ (modules prerequisite)
  (libraries alcotest playwright eio_main)
+ (action (run %{test} --verbose)))
+
+(test
+ (name browser)
+ (modules browser)
+ (libraries registration_app alcotest playwright eio_main)
  (action (run %{test} --verbose)))
