@@ -88,9 +88,29 @@ let guidance page =
   Expect.to_have_attribute "aria-invalid" ~value:"false" username;
   Expect.to_be_empty (Page.locator page "#username-error")
 
+let password_toggle page =
+  let password = Page.get_by_label page "Password" ~exact:true in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Locator.fill "Aa1!aa" password;
+  Expect.to_have_attribute "type" ~value:"password" password;
+  let show = Page.get_by_role page `Button ~name:"Show password" ~exact:true in
+  Expect.to_have_attribute "type" ~value:"button" show;
+  Locator.click show;
+  Expect.to_have_attribute "type" ~value:"text" password;
+  Expect.to_have_value "Aa1!aa" password;
+  Expect.to_be_disabled register;
+  let hide = Page.get_by_role page `Button ~name:"Hide password" ~exact:true in
+  Expect.to_have_attribute "aria-pressed" ~value:"true" hide;
+  Locator.press "Enter" hide;
+  Expect.to_have_attribute "type" ~value:"password" password;
+  Expect.to_have_value "Aa1!aa" password;
+  Expect.to_have_attribute "aria-pressed" ~value:"false" show;
+  Expect.to_be_empty (Page.get_by_role page `Status)
+
 let () = Alcotest.run "Browser (real Chromium)" ["registration", [
   Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page);
   Alcotest.test_case "live validation enables and disables Register" `Quick (with_page live_validation);
   Alcotest.test_case "success, server rejection and correction feedback" `Quick (with_page submission_feedback);
-  Alcotest.test_case "accessible guidance and live password requirements" `Quick (with_page guidance)
+  Alcotest.test_case "accessible guidance and live password requirements" `Quick (with_page guidance);
+  Alcotest.test_case "password visibility button preserves value and supports keyboard" `Quick (with_page password_toggle)
 ]]
