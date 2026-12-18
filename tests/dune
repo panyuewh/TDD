@@ -33,3 +33,12 @@
 (library
  (name browser_test_support)
  (modules browser_config))
+
+(executable
+ (name browser_config_test)
+ (modules browser_config_test)
+ (libraries browser_test_support alcotest))
+
+(rule
+ (alias runtest-browser-config)
+ (action (run %{exe:browser_config_test.exe} --verbose)))
