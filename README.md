@@ -34,7 +34,7 @@ dune build @pkg-install
 
 Dune manages the OCaml packages. The setup script installs the matching Playwright
 driver and Chromium through the local SOCKS proxy at `127.0.0.1:1080`, then verifies
-a real browser session. It also requires `curl`, `openssl`, `tar`, and `unzip`.
+a headed browser session. It also requires `curl`, `openssl`, `tar`, and `unzip`.
 
 ### 2. Initialize Git
 
@@ -60,7 +60,7 @@ The agent builds the application autonomously, following `AGENTS.md` and `SPEC.m
 ### 4. Run the Tests
 
 - **Backend tests (Alcotest):** Test server validation and registration responses.
-- **Browser tests (OCaml Playwright):** Test the application in a visible Chromium window.
+- **Browser tests (OCaml Playwright):** Test the application in real Chromium.
 
 ```sh
 dune build
@@ -72,8 +72,21 @@ dune build @runtest-backend --force
 dune build @runtest-browser --force
 ```
 
-Browser tests run headed and require a graphical display.
-Both commands print verbose results. Run everything with `dune runtest --force`.
+Browser tests run headless by default. To open visible browser windows:
+
+```sh
+REGISTRATION_HEADED=1 dune build @runtest-browser --force
+```
+
+Or pass `--headed` directly to the browser test runner:
+
+```sh
+dune exec tests/browser.exe -- --headed --verbose
+```
+
+Dune's `build` command does not accept custom flags such as `--headed`.
+Headed mode requires a graphical display. Both test suites print verbose results.
+Run everything with `dune runtest --force`.
 
 To see the complete TDD development history:
 

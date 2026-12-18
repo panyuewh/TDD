@@ -1,4 +1,5 @@
 open Playwright
+let headed, argv = Browser_test_support.Browser_config.current ()
 
 let with_page f () =
   Unix.putenv "NODE_USE_ENV_PROXY" "0";
@@ -12,7 +13,7 @@ let with_page f () =
   Fun.protect ~finally:(fun () -> Eio.Promise.resolve resolver ()) @@ fun () ->
   Playwright.run ~env @@ fun pw ->
   Expect.set_default_timeout pw 1500.;
-  let browser = BrowserType.launch ~channel:"chromium" ~headless:false (chromium pw) in
+  let browser = BrowserType.launch ~channel:"chromium" ~headless:(not headed) (chromium pw) in
   Fun.protect ~finally:(fun () -> Browser.close browser) @@ fun () ->
   let context = Browser.new_context browser in
   let page = BrowserContext.new_page context in
@@ -143,7 +144,7 @@ let responsive_layout page =
   Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
   Expect.to_contain_text "Registration successful." (Page.get_by_role page `Status)
 
-let () = Alcotest.run "Browser (real Chromium)" ["registration", [
+let () = Alcotest.run ~argv (if headed then "Browser (headed Chromium)" else "Browser (headless Chromium)") ["registration", [
   Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page);
   Alcotest.test_case "live validation enables and disables Register" `Quick (with_page live_validation);
   Alcotest.test_case "success, server rejection and correction feedback" `Quick (with_page submission_feedback);

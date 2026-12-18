@@ -1,12 +1,12 @@
 (executable
  (name prerequisite)
  (modules prerequisite)
- (libraries alcotest playwright eio_main))
+ (libraries browser_test_support alcotest playwright eio_main))
 
 (executable
  (name browser)
  (modules browser)
- (libraries registration_app alcotest playwright eio_main))
+ (libraries browser_test_support registration_app alcotest playwright eio_main))
 
 (executable
  (name backend)
@@ -19,12 +19,17 @@
 
 (rule
  (alias runtest-prerequisite)
- (action (run %{exe:prerequisite.exe} --verbose)))
+ (deps (alias runtest-browser-config))
+ (action
+  (setenv REGISTRATION_HEADED %{env:REGISTRATION_HEADED=0}
+   (run %{exe:prerequisite.exe} --verbose))))
 
 (rule
  (alias runtest-browser)
  (deps (alias runtest-prerequisite))
- (action (run %{exe:browser.exe} --verbose)))
+ (action
+  (setenv REGISTRATION_HEADED %{env:REGISTRATION_HEADED=0}
+   (run %{exe:browser.exe} --verbose))))
 
 (alias
  (name runtest)

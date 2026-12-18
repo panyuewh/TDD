@@ -36,4 +36,4 @@ if [ ! -x "$browser_dir/chrome-linux64/chrome" ]; then
   unzip -q "$setup_temp/chromium.zip" -d "$browser_dir"
 fi
 NODE_USE_ENV_PROXY=0 dune exec -- ocaml-playwright --version
-dune exec tests/prerequisite.exe -- --verbose
+dune exec tests/prerequisite.exe -- --headed --verbose
