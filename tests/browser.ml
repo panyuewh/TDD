@@ -12,7 +12,7 @@ let with_page f () =
   Fun.protect ~finally:(fun () -> Eio.Promise.resolve resolver ()) @@ fun () ->
   Playwright.run ~env @@ fun pw ->
   Expect.set_default_timeout pw 1500.;
-  let browser = BrowserType.launch ~channel:"chromium" ~headless:true (chromium pw) in
+  let browser = BrowserType.launch ~channel:"chromium" ~headless:false (chromium pw) in
   Fun.protect ~finally:(fun () -> Browser.close browser) @@ fun () ->
   let context = Browser.new_context browser in
   let page = BrowserContext.new_page context in

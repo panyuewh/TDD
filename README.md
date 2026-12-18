@@ -60,7 +60,7 @@ The agent builds the application autonomously, following `AGENTS.md` and `SPEC.m
 ### 4. Run the Tests
 
 - **Backend tests (Alcotest):** Test server validation and registration responses.
-- **Browser tests (OCaml Playwright):** Test the application in real Chromium.
+- **Browser tests (OCaml Playwright):** Test the application in a visible Chromium window.
 
 ```sh
 dune build
@@ -72,6 +72,7 @@ dune build @runtest-backend --force
 dune build @runtest-browser --force
 ```
 
+Browser tests run headed and require a graphical display.
 Both commands print verbose results. Run everything with `dune runtest --force`.
 
 To see the complete TDD development history:
