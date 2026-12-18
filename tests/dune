@@ -9,3 +9,9 @@
  (modules browser)
  (libraries registration_app alcotest playwright eio_main)
  (action (run %{test} --verbose)))
+
+(test
+ (name backend)
+ (modules backend)
+ (libraries registration_app alcotest)
+ (action (run %{test} --verbose)))
