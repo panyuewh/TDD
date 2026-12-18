@@ -1,1 +1,4 @@
-let handle ~meth:_ ~path:_ ~body:_ = (`Not_found, "text/plain; charset=utf-8", "Not found")
+let handle ~meth ~path ~body:_ =
+  match meth, path with
+  | `GET, "/" -> (`OK, "text/html; charset=utf-8", Assets.html)
+  | _ -> (`Not_found, "text/plain; charset=utf-8", "Not found")
