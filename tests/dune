@@ -29,3 +29,7 @@
 (alias
  (name runtest)
  (deps (alias runtest-backend) (alias runtest-browser)))
+
+(library
+ (name browser_test_support)
+ (modules browser_config))
