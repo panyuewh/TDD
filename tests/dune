@@ -1,17 +1,31 @@
-(tests
- (names prerequisite)
+(executable
+ (name prerequisite)
  (modules prerequisite)
- (libraries alcotest playwright eio_main)
- (action (run %{test} --verbose)))
+ (libraries alcotest playwright eio_main))
 
-(test
+(executable
  (name browser)
  (modules browser)
- (libraries registration_app alcotest playwright eio_main)
- (action (run %{test} --verbose)))
+ (libraries registration_app alcotest playwright eio_main))
 
-(test
+(executable
  (name backend)
  (modules backend)
- (libraries registration_app alcotest str)
- (action (run %{test} --verbose)))
+ (libraries registration_app alcotest str))
+
+(rule
+ (alias runtest-backend)
+ (action (run %{exe:backend.exe} --verbose)))
+
+(rule
+ (alias runtest-prerequisite)
+ (action (run %{exe:prerequisite.exe} --verbose)))
+
+(rule
+ (alias runtest-browser)
+ (deps (alias runtest-prerequisite))
+ (action (run %{exe:browser.exe} --verbose)))
+
+(alias
+ (name runtest)
+ (deps (alias runtest-backend) (alias runtest-browser)))

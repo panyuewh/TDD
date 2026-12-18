@@ -64,10 +64,17 @@ The agent builds the application autonomously, following `AGENTS.md` and `SPEC.m
 
 ```sh
 dune build
-dune runtest --force
+
+# Backend tests
+dune build @runtest-backend --force
+
+# Browser tests, including the Chromium prerequisite check
+dune build @runtest-browser --force
 ```
 
-Tests print verbose results. To see the complete TDD development history:
+Both commands print verbose results. Run everything with `dune runtest --force`.
+
+To see the complete TDD development history:
 
 ```sh
 git log --oneline --reverse
