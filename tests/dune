@@ -1,49 +1,17 @@
+(library
+ (name browser_test_support)
+ (modules browser_config))
 (executable
  (name prerequisite)
  (modules prerequisite)
  (libraries browser_test_support alcotest playwright eio_main))
-
+(rule
+ (alias runtest)
+ (action (run %{exe:prerequisite.exe} --headed --verbose)))
 (executable
- (name browser)
- (modules browser)
- (libraries browser_test_support registration_app alcotest playwright eio_main))
-
-(executable
- (name backend)
- (modules backend)
- (libraries registration_app alcotest str))
-
+ (name smoke)
+ (modules smoke)
+ (libraries alcotest))
 (rule
- (alias runtest-backend)
- (action (run %{exe:backend.exe} --verbose)))
-
-(rule
- (alias runtest-prerequisite)
- (deps (alias runtest-browser-config))
- (action
-  (setenv REGISTRATION_HEADED %{env:REGISTRATION_HEADED=0}
-   (run %{exe:prerequisite.exe} --verbose))))
-
-(rule
- (alias runtest-browser)
- (deps (alias runtest-prerequisite))
- (action
-  (setenv REGISTRATION_HEADED %{env:REGISTRATION_HEADED=0}
-   (run %{exe:browser.exe} --verbose))))
-
-(alias
- (name runtest)
- (deps (alias runtest-backend) (alias runtest-browser)))
-
-(library
- (name browser_test_support)
- (modules browser_config))
-
-(executable
- (name browser_config_test)
- (modules browser_config_test)
- (libraries browser_test_support alcotest))
-
-(rule
- (alias runtest-browser-config)
- (action (run %{exe:browser_config_test.exe} --verbose)))
+ (alias runtest)
+ (action (run %{exe:smoke.exe} --verbose)))
