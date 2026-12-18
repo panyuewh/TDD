@@ -2,14 +2,23 @@ const form = document.querySelector('form');
 const username = document.querySelector('#username');
 const password = document.querySelector('#password');
 const register = form.querySelector('[type="submit"]');
+const requirements = [...document.querySelectorAll('#password-requirements li')];
 
 function updateValidity(event) {
   const usernameValid = username.value.length > 0 && !/[^A-Za-z0-9]/.test(username.value);
-  const passwordValid = Array.from(password.value).length >= 6
-    && /[A-Z]/.test(password.value)
-    && /[a-z]/.test(password.value)
-    && /[0-9]/.test(password.value)
-    && /[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(password.value);
+  const passwordChecks = [
+    Array.from(password.value).length >= 6,
+    /[A-Z]/.test(password.value),
+    /[a-z]/.test(password.value),
+    /[0-9]/.test(password.value),
+    /[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(password.value),
+  ];
+  const passwordValid = passwordChecks.every(Boolean);
+  requirements.forEach((requirement, index) => {
+    const met = passwordChecks[index];
+    requirement.classList.toggle('met', met);
+    requirement.setAttribute('aria-label', `${requirement.textContent}: ${met ? 'met' : 'not yet met'}`);
+  });
 
   register.disabled = !(usernameValid && passwordValid);
   for (const [field, valid] of [[username, usernameValid], [password, passwordValid]]) {

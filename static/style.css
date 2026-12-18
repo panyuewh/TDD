@@ -109,6 +109,17 @@ button:focus-visible { outline: 3px solid #247450; outline-offset: 3px; }
   font-weight: 600;
   cursor: pointer;
 }
+#password-requirements li.met { color: #246b4d; }
+#password-requirements li.met::before {
+  content: "✓";
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
 .register-button:hover:enabled { background: #19553b; }
 .register-button:disabled { color: #62756a; background: #e5ece7; cursor: not-allowed; }
 .form-note { margin: 14px 0 0; text-align: center; font-size: 12px; color: #5b6e64; line-height: 1.6; }
