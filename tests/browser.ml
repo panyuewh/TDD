@@ -26,6 +26,24 @@ let registration_page page =
   Expect.to_be_visible (Page.get_by_label page "Password" ~exact:true);
   Expect.to_be_disabled (Page.get_by_role page `Button ~name:"Register" ~exact:true)
 
+let live_validation page =
+  let username = Page.get_by_label page "Username" ~exact:true in
+  let password = Page.get_by_label page "Password" ~exact:true in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Locator.fill "Alice1" username;
+  Expect.to_be_disabled register;
+  Locator.fill "Aa1!aa" password;
+  Expect.to_be_enabled register;
+  List.iter (fun value -> Locator.fill value username; Expect.to_be_disabled register)
+    [""; "a b"; "a_b"; "é"; "用户"; "a-b"; "a!"; " alice"];
+  Locator.fill "Alice1" username;
+  Expect.to_be_enabled register;
+  List.iter (fun value -> Locator.fill value password; Expect.to_be_disabled register)
+    [""; "Aa1!a"; "aaaa1!"; "AAAA1!"; "Aaaaa!"; "Aaaaa1"; "Aa1   "; "Aa1ééé"; "Aa1💡ab"; "Aa1!é"];
+  List.iter (fun value -> Locator.fill value password; Expect.to_be_enabled register)
+    ["Aa1!aa"; "Aa1@aa"; "Aa1[aa"; "Aa1~aa"; "Aa1! a"; "Aa1!éa"]
+
 let () = Alcotest.run "Browser (real Chromium)" ["registration", [
-  Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page)
+  Alcotest.test_case "page, accessible labels and disabled default" `Quick (with_page registration_page);
+  Alcotest.test_case "live validation enables and disables Register" `Quick (with_page live_validation)
 ]]
