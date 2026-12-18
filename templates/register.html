@@ -4,37 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='register.js') }}" defer></script>
 </head>
 <body>
   <main>
-    <h1>Create account</h1>
+    <header>
+      <div class="account-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="8" r="3.5"/>
+          <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+        </svg>
+      </div>
+      <h1>Create account</h1>
+      <p class="intro">Choose a username and a strong password.</p>
+    </header>
     {% if success %}
-    <p role="status">Registration successful. Thank you, {{ username }}!</p>
+    <p class="notice success" role="status">Registration successful. Thank you, {{ username }}!</p>
     {% elif errors %}
-    <p role="alert">Please correct the highlighted fields.</p>
+    <p class="notice error" role="alert">Please correct the highlighted fields.</p>
     {% endif %}
     <form method="post" novalidate>
-      <label for="username">Username</label>
-      <input id="username" name="username" autocomplete="username" value="{{ username }}" required
-             aria-describedby="username-hint{% if errors.username %} username-error{% endif %}"
-             aria-invalid="{{ 'true' if errors.username else 'false' }}">
-      <p id="username-hint">Only ASCII letters (A–Z, a–z) and numbers (0–9).</p>
-      {% if errors.username %}<p id="username-error">{{ errors.username }}</p>{% endif %}
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" required
-             aria-describedby="password-requirements{% if errors.password %} password-error{% endif %}"
-             aria-invalid="{{ 'true' if errors.password else 'false' }}">
-      <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show password</button>
-      <ul id="password-requirements">
-        <li>At least 6 characters</li>
-        <li>One uppercase letter (A–Z)</li>
-        <li>One lowercase letter (a–z)</li>
-        <li>One number (0–9)</li>
-        <li>One special character (e.g. !, @, #)</li>
-      </ul>
-      {% if errors.password %}<p id="password-error">{{ errors.password }}</p>{% endif %}
-      <button type="submit" disabled>Register</button>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" value="{{ username }}" required
+               autocapitalize="none" spellcheck="false"
+               aria-describedby="username-hint{% if errors.username %} username-error{% endif %}"
+               aria-invalid="{{ 'true' if errors.username else 'false' }}">
+        <p class="hint" id="username-hint">Only ASCII letters (A–Z, a–z) and numbers (0–9).</p>
+        {% if errors.username %}<p class="field-error" id="username-error">{{ errors.username }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-control">
+          <input id="password" name="password" type="password" autocomplete="new-password" required
+                 aria-describedby="password-requirements{% if errors.password %} password-error{% endif %}"
+                 aria-invalid="{{ 'true' if errors.password else 'false' }}">
+          <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show password</button>
+        </div>
+        <ul id="password-requirements">
+          <li>At least 6 characters</li>
+          <li>One uppercase letter (A–Z)</li>
+          <li>One lowercase letter (a–z)</li>
+          <li>One number (0–9)</li>
+          <li>One special character (e.g. !, @, #)</li>
+        </ul>
+        {% if errors.password %}<p class="field-error" id="password-error">{{ errors.password }}</p>{% endif %}
+      </div>
+      <button class="register-button" type="submit" disabled>Register</button>
+      <p class="form-note">Complete both fields to enable registration.</p>
     </form>
   </main>
 </body>
