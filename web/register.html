@@ -12,11 +12,20 @@
     <h1>Create account</h1>
     <form action="/register" method="post" novalidate>
       <label for="username">Username</label>
-      <input id="username" name="username" autocomplete="username" required>
+      <input id="username" name="username" autocomplete="username" aria-describedby="username-help username-error" required>
+      <p id="username-help">Only ASCII letters and digits. No spaces or symbols.</p>
+      <p id="username-error" aria-live="polite"></p>
       <label for="password">Password</label>
       <div class="password-field">
-        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-requirements" required>
       </div>
+      <ul id="password-requirements">
+        <li>At least 6 characters</li>
+        <li>One uppercase ASCII letter</li>
+        <li>One lowercase ASCII letter</li>
+        <li>One digit</li>
+        <li>One special ASCII punctuation character (e.g. !, @, #)</li>
+      </ul>
       <button id="register" type="submit" disabled>Register</button>
       <p id="feedback" role="status" aria-live="polite"></p>
     </form>

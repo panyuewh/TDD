@@ -13,7 +13,18 @@ const passwordRules = value => [
   /[0-9]/.test(value),
   /[!-/:-@\[-`{-~]/.test(value)
 ];
+const requirements = [...document.querySelectorAll('#password-requirements li')];
+const requirementLabels = requirements.map(item => item.textContent);
 function update() {
+  const rules = passwordRules(password.value);
+  requirements.forEach((item, index) => {
+    item.dataset.met = String(rules[index]);
+    item.textContent = (rules[index] ? 'Met: ' : '') + requirementLabels[index];
+  });
+  username.setAttribute('aria-invalid', String(username.value !== '' && !validUsername(username.value)));
+  password.setAttribute('aria-invalid', String(password.value !== '' && !rules.every(Boolean)));
+  document.querySelector('#username-error').textContent = username.value !== '' && !validUsername(username.value)
+    ? 'Use only ASCII letters and digits.' : '';
   feedback.textContent = '';
   register.disabled = submitting || !validUsername(username.value) || !passwordRules(password.value).every(Boolean);
 }
