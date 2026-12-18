@@ -27,3 +27,11 @@ form.addEventListener('submit', (event) => {
 });
 window.addEventListener('pageshow', updateValidity);
 updateValidity();
+
+const toggle = document.querySelector('#toggle-password');
+toggle.addEventListener('click', () => {
+  const visible = password.type === 'password';
+  password.type = visible ? 'text' : 'password';
+  toggle.textContent = visible ? 'Hide password' : 'Show password';
+  toggle.setAttribute('aria-pressed', String(visible));
+});

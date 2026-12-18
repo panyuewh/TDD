@@ -25,6 +25,7 @@
       <input id="password" name="password" type="password" autocomplete="new-password" required
              aria-describedby="password-requirements{% if errors.password %} password-error{% endif %}"
              aria-invalid="{{ 'true' if errors.password else 'false' }}">
+      <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show password</button>
       <ul id="password-requirements">
         <li>At least 6 characters</li>
         <li>One uppercase letter (A–Z)</li>
