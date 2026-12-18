@@ -144,3 +144,21 @@ def test_password_requirements_explain_progress(registration_page):
     password.fill('')
     for index, label in enumerate(labels):
         expect(requirements.nth(index)).to_have_accessible_name(f'{label}: not yet met')
+
+
+def test_bypassed_browser_validation_can_be_corrected(registration_page):
+    page = registration_page
+    page.get_by_label('Username', exact=True).fill('Bad_name')
+    page.get_by_label('Password', exact=True).fill('short')
+    page.evaluate('document.querySelector("form").submit()')
+    expect(page.get_by_role('alert')).to_contain_text('Please correct')
+    expect(page.get_by_text('Use only ASCII letters and numbers.', exact=True)).to_be_visible()
+    expect(page.get_by_text('Password must meet all five requirements.', exact=True)).to_be_visible()
+    expect(page.get_by_label('Password', exact=True)).to_have_value('')
+    page.get_by_label('Username', exact=True).fill('Alice123')
+    expect(page.get_by_text('Use only ASCII letters and numbers.', exact=True)).to_have_count(0)
+    page.get_by_label('Password', exact=True).fill('Ab1!xy')
+    expect(page.get_by_text('Password must meet all five requirements.', exact=True)).to_have_count(0)
+    expect(page.get_by_role('alert')).to_have_count(0)
+    page.get_by_role('button', name='Register', exact=True).click()
+    expect(page.get_by_role('status')).to_contain_text('Registration successful')
