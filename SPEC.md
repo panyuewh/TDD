@@ -1,6 +1,7 @@
 # User Registration — Specification
 
-Build a simple user registration page using Python and Flask.
+Build a simple user registration page using OCaml, Eio, and cohttp-eio for the backend.
+Retain HTML, CSS, and minimal vanilla JavaScript for the frontend.
 
 Use `wireframe.png` as a reference for the page layout, not its exact appearance. Create a modern, clean, responsive design with clear labels, spacing, and helpful feedback.
 
@@ -32,7 +33,9 @@ Use `wireframe.png` as a reference for the page layout, not its exact appearance
 - Use accessible form labels and buttons.
 
 ## Scope
-- Use Flask, HTML, CSS, and minimal vanilla JavaScript.
+
+- Use OCaml 5.2 or newer with Eio and cohttp-eio for the backend, plus HTML templates, CSS, and minimal vanilla JavaScript for the frontend.
 - No database, account storage, or login system is needed.
-- Use pytest for backend tests and Playwright with real Chromium for browser tests.
+- Use Alcotest for backend tests
+- Write browser tests in OCaml using the Playwright binding with Eio and real Chromium
 - Let the AI discover the test cases and implement the features incrementally using TDD. Do not prescribe a fixed number of development cycles.

@@ -1,0 +1,58 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+.env/
+ENV/
+__pypackages__/
+
+# Python bytecode, packages, and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# Python tool caches and test output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Python dependency locks
+Pipfile.lock
+poetry.lock
+pdm.lock
+uv.lock
+pylock.toml
+pylock.*.toml
+
+# OCaml local switches, packages, and build artifacts
+_opam/
+.opam/
+_build/
+*.cmi
+*.cmo
+*.cmx
+*.cmxa
+*.cma
+*.cmxs
+*.cmt
+*.cmti
+*.annot
+*.o
+*.a
+*.exe
+
+# OCaml dependency locks
+*.opam.locked
+dune.lock/

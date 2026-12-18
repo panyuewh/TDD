@@ -45,7 +45,7 @@ For each new feature, follow these five steps:
 
 ## Tools
 
-- Use the existing Conda environment `tdd_env`. Do not create another environment.
+- Use the existing virtual environment `.venv`. Do not create another environment.
 - Use pytest for backend testing.
 - Use Playwright with real Chromium to test browser interactions.
 - Check that the testing tools work before starting development.
