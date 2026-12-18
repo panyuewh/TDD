@@ -48,3 +48,47 @@ def test_all_ascii_punctuation_is_accepted(special):
     validator = getattr(registration, 'valid_password', None)
     assert callable(validator), 'Password validation is missing'
     assert validator('Ab1xy' + special)
+
+
+@pytest.mark.parametrize('data', [
+    {}, {'username': 'Alice123'}, {'password': 'Ab1!xy'},
+    {'username': '', 'password': 'Ab1!xy'},
+    {'username': 'Alice Smith', 'password': 'Ab1!xy'},
+    {'username': 'éclair', 'password': 'Ab1!xy'},
+    {'username': 'Alice123', 'password': ''},
+    {'username': 'Alice123', 'password': 'Ab1!x'},
+    {'username': 'Alice123', 'password': 'abcdef1!'},
+    {'username': 'Alice123', 'password': 'ABCDEF1!'},
+    {'username': 'Alice123', 'password': 'Abcdef!'},
+    {'username': 'Alice123', 'password': 'Abcde1 '},
+    {'username': 'Alice123', 'password': 'Abcde1💫'},
+])
+def test_server_rejects_invalid_submissions(client, data):
+    response = client.post('/', data=data)
+    assert response.status_code == 400
+    html = response.get_data(as_text=True)
+    assert 'Please correct the highlighted fields.' in html
+    assert 'Registration successful' not in html
+
+
+def test_server_confirms_valid_submission_without_echoing_password(client):
+    response = client.post('/', data={'username': 'Alice123', 'password': 'Ab1!xy'})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'Registration successful' in html
+    assert 'Alice123' in html
+    assert 'Ab1!xy' not in html
+
+
+def test_invalid_submission_retains_escaped_username_and_field_error(client):
+    response = client.post('/', data={'username': '<script>alert(1)</script>', 'password': 'Ab1!xy'})
+    html = response.get_data(as_text=True)
+    assert '&lt;script&gt;' in html
+    assert '<script>alert(1)</script>' not in html
+    assert 'Use only ASCII letters and numbers.' in html
+    assert 'Ab1!xy' not in html
+
+
+def test_invalid_password_displays_field_error(client):
+    response = client.post('/', data={'username': 'Alice123', 'password': 'short'})
+    assert 'Password must meet all five requirements.' in response.get_data(as_text=True)
