@@ -65,10 +65,36 @@ let submission_feedback page =
   }|js} |> ignore;
   Expect.to_contain_text "Password needs at least 6 characters" status
 
+let accessible_guidance page =
+  let username = Page.get_by_label page "Username" ~exact:true in
+  let password = Page.get_by_label page "Password" ~exact:true in
+  Expect.to_have_accessible_description_regex "/ASCII letters.*digits/" username;
+  Expect.to_have_accessible_description_regex
+    "/6 characters.*uppercase.*lowercase.*digit.*punctuation/" password;
+  Expect.to_have_attribute "required" ~value:"" username;
+  Expect.to_have_attribute "required" ~value:"" password;
+  Expect.to_have_count 5 (Page.locator page "#password-requirements li");
+  Expect.to_have_count 0 (Page.locator page "#password-requirements li[data-met=true]");
+  Locator.fill "Aa1!aa" password;
+  Expect.to_have_count 5 (Page.locator page "#password-requirements li[data-met=true]");
+  Expect.to_contain_text "Met:" (Page.locator page "#password-requirements");
+  Expect.to_have_attribute "aria-invalid" ~value:"false" password;
+  Locator.fill "aaaa1!" password;
+  Expect.to_have_count 4 (Page.locator page "#password-requirements li[data-met=true]");
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Locator.fill "Alice Bob" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Expect.to_contain_text "ASCII letters" (Page.locator page "#username-error");
+  Expect.to_contain_text "digits" (Page.locator page "#username-error");
+  Locator.fill "Alice1" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Expect.to_be_empty (Page.locator page "#username-error")
+
 let () = Alcotest.run ~argv "Real Chromium browser" [
   "registration", [
     Alcotest.test_case "page labels and disabled default" `Quick (with_page registration_page);
     Alcotest.test_case "live validation of both fields" `Quick (with_page live_validation);
-    Alcotest.test_case "in-page server submission feedback" `Quick (with_page submission_feedback)
+    Alcotest.test_case "in-page server submission feedback" `Quick (with_page submission_feedback);
+    Alcotest.test_case "accessible guidance and live requirements" `Quick (with_page accessible_guidance)
   ]
 ]
