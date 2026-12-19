@@ -115,12 +115,55 @@ let password_toggle page =
   Expect.to_be_enabled register;
   Expect.to_be_empty (Page.get_by_role page `Status)
 
+let responsive_layout page =
+  List.iter (fun width ->
+    Page.set_viewport_size page (width, 900);
+    let fits = Page.evaluate page {js|() => {
+      const element = document.querySelector('main.card');
+      if (!element) return false;
+      const card = element.getBoundingClientRect();
+      const u = document.querySelector('#username').getBoundingClientRect();
+      const p = document.querySelector('#password').getBoundingClientRect();
+      const t = document.querySelector('#toggle-password').getBoundingClientRect();
+      const b = document.querySelector('#register').getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth
+        && card.left >= 12 && card.right <= innerWidth - 12 && card.width <= 520
+        && Math.abs(card.left + card.width / 2 - innerWidth / 2) <= 2
+        && u.height >= 44 && p.height >= 44 && b.height >= 44
+        && t.width >= 44 && t.height >= 44
+        && u.bottom < p.top && p.bottom < b.top
+        && Math.abs(u.width - b.width) < 2 && Math.abs(p.width - b.width) < 2;
+    }|js} |> Js.to_bool in
+    Alcotest.(check bool)
+      (Printf.sprintf "centered contained card and usable vertical controls at %d px" width) true fits
+  ) [320; 375; 768; 1280];
+  Keyboard.press (Page.keyboard page) "Tab";
+  Expect.to_be_focused (Page.get_by_label page "Username" ~exact:true);
+  let focus_visible = Page.evaluate page {js|() => {
+    const style = getComputedStyle(document.activeElement);
+    return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2)
+      || style.boxShadow !== 'none';
+  }|js} |> Js.to_bool in
+  Alcotest.(check bool) "visible keyboard focus" true focus_visible;
+  let save name =
+    let channel = open_out_bin name in
+    Fun.protect ~finally:(fun () -> close_out channel) (fun () ->
+      output_string channel (Page.screenshot ~full_page:true page)) in
+  save "desktop.png";
+  Page.set_viewport_size page (375, 812);
+  save "mobile.png";
+  Locator.fill "Alice1" (Page.get_by_label page "Username" ~exact:true);
+  Locator.fill "Aa1!aa" (Page.get_by_label page "Password" ~exact:true);
+  Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
+  Expect.to_contain_text "Registration successful." (Page.get_by_role page `Status)
+
 let () = Alcotest.run ~argv "Real Chromium browser" [
   "registration", [
     Alcotest.test_case "page labels and disabled default" `Quick (with_page registration_page);
     Alcotest.test_case "live validation of both fields" `Quick (with_page live_validation);
     Alcotest.test_case "in-page server submission feedback" `Quick (with_page submission_feedback);
     Alcotest.test_case "accessible guidance and live requirements" `Quick (with_page accessible_guidance);
-    Alcotest.test_case "accessible password visibility toggle" `Quick (with_page password_toggle)
+    Alcotest.test_case "accessible password visibility toggle" `Quick (with_page password_toggle);
+    Alcotest.test_case "responsive layout and touch targets" `Quick (with_page responsive_layout)
   ]
 ]
