@@ -4,15 +4,33 @@ const password = document.querySelector('#password');
 const register = document.querySelector('#register');
 const form = document.querySelector('form');
 const feedback = document.querySelector('#feedback');
+const usernameError = document.querySelector('#username-error');
+const requirements = [...document.querySelectorAll('#password-requirements li')];
+const requirementLabels = requirements.map(item => item.textContent);
 let submitting = false;
 
 const validUsername = value => value.length > 0 && !/[^A-Za-z0-9]/.test(value);
-const validPassword = value => Array.from(value).length >= 6
-  && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value)
-  && /[!-/:-@\[-`{-~]/.test(value);
+const passwordRules = value => [
+  Array.from(value).length >= 6,
+  /[A-Z]/.test(value),
+  /[a-z]/.test(value),
+  /[0-9]/.test(value),
+  /[!-/:-@\[-`{-~]/.test(value)
+];
 
 function update() {
-  register.disabled = submitting || !validUsername(username.value) || !validPassword(password.value);
+  const usernameValid = validUsername(username.value);
+  const rules = passwordRules(password.value);
+  const passwordValid = rules.every(Boolean);
+  requirements.forEach((item, index) => {
+    item.dataset.met = String(rules[index]);
+    item.textContent = (rules[index] ? 'Met: ' : 'Needed: ') + requirementLabels[index];
+  });
+  username.setAttribute('aria-invalid', String(username.value !== '' && !usernameValid));
+  password.setAttribute('aria-invalid', String(password.value !== '' && !passwordValid));
+  usernameError.textContent = username.value !== '' && !usernameValid
+    ? 'Use only ASCII letters and digits.' : '';
+  register.disabled = submitting || !usernameValid || !passwordValid;
 }
 form.addEventListener('input', () => {
   feedback.textContent = '';
