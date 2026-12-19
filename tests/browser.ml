@@ -9,8 +9,39 @@ let registration_page page =
   Expect.to_be_visible (Page.get_by_label page "Password" ~exact:true);
   Expect.to_be_disabled (Page.get_by_role page `Button ~name:"Register" ~exact:true)
 
+let live_validation page =
+  let username = Page.get_by_label page "Username" ~exact:true in
+  let password = Page.get_by_label page "Password" ~exact:true in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Locator.fill "Alice1" username;
+  Expect.to_be_disabled register;
+  Locator.fill "Aa1!aa" password;
+  Expect.to_be_enabled register;
+  List.iter (fun value ->
+    Locator.fill value username;
+    Expect.to_be_disabled register;
+    Locator.fill "Alice2" username;
+    Expect.to_be_enabled register)
+    [""; "Alice Bob"; " Alice"; "Alice "; "a_b"; "a-b"; "a!"; "é"; "用户"; "１２３"];
+  List.iter (fun value ->
+    Locator.fill value password;
+    Expect.to_be_disabled register;
+    Locator.fill "Aa1!aa" password;
+    Expect.to_be_enabled register)
+    [""; "Aa1!a"; "Aa1!😀"; "aaaa1!"; "AAAA1!"; "Aaaaa!"; "Aaaaa1";
+     "Aa1   "; "Aa1ééé"; "Aa1😀xx"; "Äaa1!a"; "AÄ1!ÄÄ"; "Aaa!١a"];
+  String.iter (fun c ->
+    Locator.fill ("Aabc1" ^ String.make 1 c) password;
+    Expect.to_be_enabled register)
+    "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+  List.iter (fun value -> Locator.fill value password; Expect.to_be_enabled register)
+    ["Aa1!😀x"; "Aa1!éa"; "Aa1! x"];
+  Locator.fill "" username;
+  Expect.to_be_disabled register
+
 let () = Alcotest.run ~argv "Real Chromium browser" [
   "registration", [
-    Alcotest.test_case "page labels and disabled default" `Quick (with_page registration_page)
+    Alcotest.test_case "page labels and disabled default" `Quick (with_page registration_page);
+    Alcotest.test_case "live validation of both fields" `Quick (with_page live_validation)
   ]
 ]
