@@ -75,7 +75,14 @@ dune build @runtest-backend --force
 dune build @runtest-browser --force
 ```
 
-Run everything with `dune runtest --force`. Both test aliases print verbose
+Run the complete build and test suite with verbose output:
+
+```sh
+dune build --display verbose
+dune runtest --force --display verbose
+```
+
+Both test aliases print verbose
 Alcotest results. The browser alias first verifies the OCaml runtime and a real
 headed Chromium session, then runs the registration tests in headless Chromium.
 Missing runtime or browser prerequisites fail the suite.
@@ -83,7 +90,7 @@ Missing runtime or browser prerequisites fail the suite.
 To watch all registration tests in headed Chromium:
 
 ```sh
-REGISTRATION_HEADED=1 dune runtest --force
+REGISTRATION_HEADED=1 dune runtest --force --display verbose
 ```
 
 Browser tests start the Eio/cohttp-eio application on an ephemeral local port and
