@@ -1,2 +1,4 @@
-let handle ~meth:(_ : Cohttp.Code.meth) ~path:_ ~body:_ =
-  ((`Not_found : Cohttp.Code.status_code), "text/plain; charset=utf-8", "Not found")
+let handle ~meth ~path ~body:_ =
+  match meth, path with
+  | `GET, "/" -> ((`OK : Cohttp.Code.status_code), "text/html; charset=utf-8", Assets.html)
+  | _ -> (`Not_found, "text/plain; charset=utf-8", "Not found")
