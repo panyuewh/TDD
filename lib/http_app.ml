@@ -16,5 +16,6 @@ let handle ~meth ~path ~body =
   match meth, path with
   | `GET, "/" -> ((`OK : Cohttp.Code.status_code), "text/html; charset=utf-8", Assets.html)
   | `GET, "/register.js" -> (`OK, "text/javascript; charset=utf-8", Script.contents)
+  | `GET, "/style.css" -> (`OK, "text/css; charset=utf-8", Stylesheet.contents)
   | `POST, "/register" -> registration body
   | _ -> (`Not_found, "text/plain; charset=utf-8", "Not found")
