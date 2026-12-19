@@ -39,9 +39,36 @@ let live_validation page =
   Locator.fill "" username;
   Expect.to_be_disabled register
 
+let submission_feedback page =
+  let username = Page.get_by_label page "Username" ~exact:true in
+  let password = Page.get_by_label page "Password" ~exact:true in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  let status = Page.get_by_role page `Status in
+  Locator.fill "Alice1" username;
+  Locator.fill "Aa1!aa" password;
+  Locator.click register;
+  Expect.to_contain_text "Registration successful." status;
+  Expect.to_have_value "Aa1!aa" password;
+  Page.evaluate page {js|() => {
+    document.querySelector('#username').value = 'Alice Bob';
+    document.querySelector('form').dispatchEvent(new Event('submit', {cancelable: true}));
+  }|js} |> ignore;
+  Expect.to_contain_text "Username is required and must contain only ASCII letters and digits." status;
+  Locator.fill "Alice2" username;
+  Expect.to_be_empty status;
+  Expect.to_be_enabled register;
+  Locator.click register;
+  Expect.to_contain_text "Registration successful." status;
+  Page.evaluate page {js|() => {
+    document.querySelector('#password').value = 'Aaaaa1';
+    document.querySelector('form').dispatchEvent(new Event('submit', {cancelable: true}));
+  }|js} |> ignore;
+  Expect.to_contain_text "Password needs at least 6 characters" status
+
 let () = Alcotest.run ~argv "Real Chromium browser" [
   "registration", [
     Alcotest.test_case "page labels and disabled default" `Quick (with_page registration_page);
-    Alcotest.test_case "live validation of both fields" `Quick (with_page live_validation)
+    Alcotest.test_case "live validation of both fields" `Quick (with_page live_validation);
+    Alcotest.test_case "in-page server submission feedback" `Quick (with_page submission_feedback)
   ]
 ]
