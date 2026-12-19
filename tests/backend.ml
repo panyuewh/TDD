@@ -18,7 +18,24 @@ let registration_page () =
     with Not_found -> false in
   Alcotest.(check bool) "registration page title" true has_title
 
+let passwords () =
+  List.iter (fun value ->
+    Alcotest.(check bool) ("accept password " ^ String.escaped value) true (Validation.password value))
+    ["Aa1!aa"; "Aa1!😀x"; "Aa1!éa"; "Aa1! x"; "Aa1!\tx"];
+  String.iter (fun c ->
+    Alcotest.(check bool) (Printf.sprintf "accept ASCII punctuation %C" c) true
+      (Validation.password ("Aabc1" ^ String.make 1 c)))
+    "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+  List.iter (fun value ->
+    Alcotest.(check bool) ("reject password " ^ String.escaped value) false (Validation.password value))
+    [""; "Aa1!a"; "Aa1!😀"; "aaaa1!"; "AAAA1!"; "Aaaaa!"; "Aaaaa1";
+     "Aa1   "; "Aa1\t\r\n"; "Aa1ééé"; "Aa1😀xx"; "Aa1\127ab";
+     "Äaa1!a"; "AÄ1!ÄÄ"; "Aaa!١a"]
+
 let () = Alcotest.run "Backend" [
   "HTTP", [Alcotest.test_case "registration page" `Quick registration_page];
-  "validation", [Alcotest.test_case "required ASCII username" `Quick usernames]
+  "validation", [
+    Alcotest.test_case "required ASCII username" `Quick usernames;
+    Alcotest.test_case "password length and ASCII requirements" `Quick passwords
+  ]
 ]
