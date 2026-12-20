@@ -25,5 +25,11 @@ button:focus-visible { outline: 3px solid #447fad; outline-offset: 3px; }
 .hint.valid, .requirements li[data-valid="true"] { color: #31756c; }
 .requirements li[data-valid="true"]::before { content: "✓"; border-color: #31756c; background: #31756c; color: white; font-size: 9px; line-height: 10px; text-align: center; }
 input[aria-invalid="true"]:focus { border-color: #b77159; box-shadow: 0 0 0 3px #b7715915; }
+.confirmation { text-align: center; padding-top: 44px; padding-bottom: 44px; }
+.confirmation h1 { font-size: 27px; margin-bottom: 18px; }
+.confirmation p { color: #586e7e; font-size: 15px; line-height: 1.6; }
+a.register { text-decoration: none; }
+.success-icon { display: grid; place-items: center; width: 66px; height: 66px; margin: 0 auto 26px; border-radius: 50%; background: #e4f1ed; color: #31756c; }
+.success-icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 520px) { body { padding: 24px 16px; } .card { padding: 28px 24px; border-radius: 20px; } h1 { font-size: 28px; } }
 @media (max-height: 740px) { body { padding-top: 18px; padding-bottom: 18px; } .card { padding-top: 24px; padding-bottom: 26px; } .landscape { width: 180px; height: 73px; margin-bottom: 17px; } h1 { margin-bottom: 24px; } .field + .field { margin-top: 19px; } }

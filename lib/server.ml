@@ -21,7 +21,8 @@ let handler _socket request body =
       let fields = decode_form (Eio.Buf_read.take_all (Eio.Buf_read.of_flow body ~max_size:65536)) in
       let valid = Validation.username (field "username" fields)
         && Validation.password (field "password" fields) in
-      if valid then Cohttp_eio.Server.respond_string ~status:`Not_implemented ~body:"Not implemented" ()
+      if valid then Cohttp_eio.Server.respond_string ~status:`OK ~body:Page.confirmation
+        ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"]) ()
       else Cohttp_eio.Server.respond_string ~status:`Bad_request ~body:Page.rejection
         ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"]) ()
       with Eio.Buf_read.Buffer_limit_exceeded ->
