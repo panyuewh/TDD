@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create account</title><style>{{style}}</style></head>
+<body>
+<main class="card">
+<svg class="landscape" viewBox="0 0 260 105" aria-hidden="true">
+<defs><clipPath id="landscape"><rect width="260" height="105" rx="18"/></clipPath></defs>
+<g clip-path="url(#landscape)">
+<rect width="260" height="105" fill="#f0f5f7"/><circle cx="182" cy="31" r="19" fill="#f3bb91"/>
+<path d="M0 83 57 27 95 60 140 16 205 77 260 36V105H0Z" fill="#b9cfdb"/>
+<path d="m104 49 36-33 26 26-18-5-8-11-13 17Z" fill="#e4edf0"/>
+<path d="M0 105 61 54 106 90 164 49 220 88 260 61V105Z" fill="#6e9eb3"/>
+<path d="M0 97 42 78 95 104 172 77 221 99 260 89V105H0Z" fill="#397d88"/>
+<path d="m30 66-7 15h5l-8 14h19l-8-14h5Zm199 4-6 14h4l-7 13h17l-7-13h4Z" fill="#285b66"/>
+<path d="M80 27q4-4 8 0 4-4 8 0m107-9q3-3 6 0 3-3 6 0" fill="none" stroke="#587a8c" stroke-width="1.5" stroke-linecap="round"/>
+</g></svg>
+<h1>Create account</h1>
+<form method="post" action="/">
+<div class="field"><label for="username">Username</label>
+<div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><input id="username" name="username" required autocomplete="username" aria-describedby="username-hint"></div>
+<p id="username-hint" class="hint">Only ASCII letters and numbers. No spaces.</p></div>
+<div class="field"><label for="password">Password</label>
+<div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg><input id="password" name="password" type="password" required autocomplete="new-password" aria-describedby="password-requirements"></div>
+<ul id="password-requirements" class="requirements">
+<li>At least 6 characters</li><li>One uppercase letter (A–Z)</li><li>One lowercase letter (a–z)</li><li>One number (0–9)</li><li>One ASCII punctuation mark (!, @, #). Whitespace doesn't count.</li>
+</ul></div>
+<button id="register" class="register" type="submit" disabled>Register<span aria-hidden="true">↗</span></button>
+</form></main></body></html>

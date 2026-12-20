@@ -1,3 +1,14 @@
 (library
  (name registration_app)
- (libraries cohttp-eio eio_main uri))
+ (libraries cohttp-eio eio_main uri str))
+(rule
+ (targets assets.ml)
+ (deps ../web/registration.html ../web/style.css)
+ (action
+  (with-stdout-to assets.ml
+   (progn
+    (echo "let registration = {html|")
+    (cat ../web/registration.html)
+    (echo "|html}\nlet style = {css|")
+    (cat ../web/style.css)
+    (echo "|css}")))))
