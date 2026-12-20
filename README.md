@@ -37,7 +37,9 @@ HTTP_PROXY=socks5h://127.0.0.1:1080 dune build @pkg-install
 Dune manages the OCaml packages. The setup script installs the matching Playwright
 driver and Chromium through the local SOCKS proxy at `127.0.0.1:1080`, then verifies
 a headed browser session. A working display (`DISPLAY`) is required; on a server,
-use `xvfb-run -a` for a virtual display. It also requires `curl`, `openssl`, `tar`, and `unzip`.
+use `xvfb-run -a ./tools/setup-browser.sh` for a virtual display. It also requires
+`curl`, `tar`, and `unzip`. The pinned binding uses Playwright driver 1.65.0 and
+Chromium 158.0.8127.18 (revision 1254); the setup script provisions those versions.
 
 This checkout reuses the existing OCaml 5.5.2 installation through the local
 `tools/system-compiler` Dune pin. Its install script discovers `ocamlc` on `PATH`,
@@ -79,7 +81,7 @@ dune build
 dune exec tests/backend.exe -- --verbose
 
 # Browser tests, including the Chromium prerequisite check
-dune exec tests/prerequisite.exe -- --headed --verbose
+dune exec tests/prerequisite.exe -- --verbose
 dune exec tests/browser.exe -- --verbose
 ```
 
@@ -108,8 +110,9 @@ run the browser executable directly from the project root:
 dune exec tests/browser.exe -- --verbose
 ```
 
-This writes ignored `desktop.png`, `mobile.png`, `confirmation-desktop.png`, and
-`confirmation-mobile.png` in the current directory.
+This writes ignored `desktop.png`, `mobile.png`, `wireframe-viewport.png`,
+`feedback-mobile.png`, `confirmation-desktop.png`, and `confirmation-mobile.png`
+in the current directory. The prerequisite test always opens headed Chromium.
 
 To see the complete TDD development history:
 
