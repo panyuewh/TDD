@@ -50,6 +50,14 @@ let rejected_submissions () =
      ["username", ["Alice123"]; "password", ["Aa1 xx"]];
      ["username", ["Alice123"]; "password", ["Aa1!x"]]]
 
+let successful_submissions () =
+  List.iter (fun password ->
+    request_body (Uri.encoded_of_query ["username", ["Alice123"]; "password", [password]]) @@ fun response body ->
+    Alcotest.(check int) "successful POST" 200 (Http.Status.to_int (Http.Response.status response));
+    Alcotest.(check bool) "confirmation" true (contains "Registration successful" body);
+    Alcotest.(check bool) "password never echoed" false (contains password body))
+    ["Aa1+xy"; "Aa1,xy"; "Aa1&xy"]
+
 let () = Alcotest.run "Registration backend" ["validation", [
   Alcotest.test_case "required ASCII username" `Quick username_rules;
   Alcotest.test_case "password requirements and scalar length" `Quick password_rules;
@@ -59,4 +67,5 @@ let () = Alcotest.run "Registration backend" ["validation", [
   "http", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejected_submissions;
     Alcotest.test_case "oversized forms return response" `Quick (fun () ->
       request_body ("username=" ^ String.make 70000 'a') @@ fun response _ ->
-      Alcotest.(check int) "oversized POST rejected" 413 (Http.Status.to_int (Http.Response.status response)))]]
+      Alcotest.(check int) "oversized POST rejected" 413 (Http.Status.to_int (Http.Response.status response)));
+    Alcotest.test_case "valid encoded submissions" `Quick successful_submissions]]

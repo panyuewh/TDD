@@ -56,7 +56,17 @@ let live_validation () = Browser_support.with_page @@ fun page ->
   Playwright.Expect.to_have_attribute "data-valid" ~value:"false" (Playwright.Page.locator page "#password-requirements li:last-child");
   Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" password
 
+let successful_registration () = Browser_support.with_page @@ fun page ->
+  Playwright.Locator.fill "Alice123" (Playwright.Page.get_by_label page "Username" ~exact:true);
+  Playwright.Locator.fill "Aa1!xy" (Playwright.Page.get_by_label page "Password" ~exact:true);
+  let register = Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Playwright.Expect.to_be_enabled register;
+  Playwright.Locator.click register;
+  Playwright.Expect.to_be_visible ~timeout:2000.
+    (Playwright.Page.get_by_role page `Heading ~level:1 ~name:"Registration successful" ~exact:true)
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "accessible initial registration form" `Quick initial_form;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
-  Alcotest.test_case "live validation and feedback" `Quick live_validation]]
+  Alcotest.test_case "live validation and feedback" `Quick live_validation;
+  Alcotest.test_case "successful registration" `Quick successful_registration]]
