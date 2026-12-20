@@ -71,6 +71,7 @@ input:focus { outline: none; border-color: #3478df; box-shadow: 0 0 0 3px #3478d
   font-size: 14px;
 }
 #password-guidance li { position: relative; padding-left: 19px; margin: 7px 0; }
+.ascii-range { white-space: nowrap; }
 #password-guidance li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #8aa6ca; }
 button[type="submit"] {
   width: 100%;

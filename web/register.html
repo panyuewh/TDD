@@ -12,24 +12,24 @@
     <form method="post" action="/register">
       <label for="username">Username</label>
       <input id="username" name="username" type="text" required aria-describedby="username-guidance">
-      <p id="username-guidance">Required. ASCII letters and digits only (A–Z, a–z, 0–9).</p>
+      <p id="username-guidance">Required. ASCII letters and digits only.</p>
       <label for="password">Password</label>
       <div class="password-field">
-      <input id="password" name="password" type="password" required aria-describedby="password-guidance">
-      <button id="password-visibility" type="button" aria-label="Show password" aria-controls="password">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-          <path id="eye-slash" d="m3 3 18 18" style="display: none"></path>
-        </svg>
-      </button>
+        <input id="password" name="password" type="password" required aria-describedby="password-guidance">
+        <button id="password-visibility" type="button" aria-label="Show password" aria-controls="password">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path id="eye-slash" d="m3 3 18 18" style="display: none"></path>
+          </svg>
+        </button>
       </div>
       <ul id="password-guidance">
         <li>At least 6 characters.</li>
-        <li>One uppercase ASCII letter (A–Z).</li>
-        <li>One lowercase ASCII letter (a–z).</li>
-        <li>One digit (0–9).</li>
-        <li>One special ASCII punctuation character (for example !, @, #). Spaces do not count.</li>
+        <li>One uppercase ASCII letter (<span class="ascii-range">A–Z</span>).</li>
+        <li>One lowercase ASCII letter (<span class="ascii-range">a–z</span>).</li>
+        <li>One digit (<span class="ascii-range">0–9</span>).</li>
+        <li>One special ASCII punctuation mark (!, @, #).</li>
       </ul>
       <button type="submit" disabled>Register</button>
     </form>
