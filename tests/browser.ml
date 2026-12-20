@@ -38,8 +38,31 @@ let password_visibility () =
   Locator.click (Page.get_by_role page `Button ~name:"Hide password");
   Expect.to_have_attribute "type" ~value:"password" password;
   Expect.to_have_value "Abcd1!" password
+let register_availability () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page url);
+  let username = Page.get_by_label page "Username" in
+  let password = Page.get_by_label page ~exact:true "Password" in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Locator.fill "User42" username;
+  Expect.to_be_disabled register;
+  Locator.fill "Abcd1!" password;
+  Expect.to_be_enabled register;
+  List.iter (fun invalid ->
+    Locator.fill invalid username;
+    Expect.to_be_disabled register;
+    Locator.fill "User42" username;
+    Expect.to_be_enabled register) [""; "two words"; "user!"; "José"; "用户"];
+  List.iter (fun invalid ->
+    Locator.fill invalid password;
+    Expect.to_be_disabled register;
+    Locator.fill "Abcd1!" password;
+    Expect.to_be_enabled register)
+    [""; "Ab1!x"; "abcd1!"; "ABCD1!"; "Abcde!"; "Abcde1";
+     "Abcd1 "; "Abcd1\t"; "Abcd1é"; "Abcd1😀"; "Ab1!😀"]
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "Create Account heading" `Quick registration_page;
   Alcotest.test_case "initial accessible registration form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
-  Alcotest.test_case "password visibility preserves value" `Quick password_visibility]]
+  Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
+  Alcotest.test_case "Register availability follows both fields" `Quick register_availability]]
