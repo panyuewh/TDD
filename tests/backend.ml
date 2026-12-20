@@ -34,5 +34,24 @@ let raw_comma () =
   with_submission ~raw:"username=User,Name&password=Abcd1%21" [] @@ fun status text ->
   Alcotest.(check int) "literal comma rejected" 400 status;
   Alcotest.(check bool) "useful username error" true (contains text "Username")
+let password_tests =
+  ["missing", None; "empty", Some ""; "short", Some "Ab1!x";
+   "Unicode five characters", Some "Ab1!😀";
+   "missing uppercase", Some "abcd1!"; "missing lowercase", Some "ABCD1!";
+   "missing digit", Some "Abcde!"; "missing punctuation", Some "Abcde1";
+   "space", Some "Abcd1 "; "tab", Some "Abcd1\t";
+   "non-ASCII punctuation", Some "Abcd1—"; "malformed UTF-8", Some "Abcd1!\255"]
+  |> List.map (fun (name, password) -> Alcotest.test_case name `Quick (fun () ->
+    let fields = ["username", "User42"] @
+      (match password with None -> [] | Some value -> ["password", value]) in
+    with_submission fields @@ fun status text ->
+    Alcotest.(check int) "rejected" 400 status;
+    Alcotest.(check bool) "useful password error" true (contains text "Password")))
+let raw_plus () =
+  with_submission ~raw:"username=User42&password=Abcd1+" [] @@ fun status text ->
+  Alcotest.(check int) "plus decoded as space" 400 status;
+  Alcotest.(check bool) "useful password error" true (contains text "Password")
 let () = Alcotest.run "Backend" ["invalid username HTTP", username_tests;
-  "raw form", [Alcotest.test_case "literal comma username" `Quick raw_comma]]
+  "invalid password HTTP", password_tests;
+  "raw form", [Alcotest.test_case "literal comma username" `Quick raw_comma;
+    Alcotest.test_case "plus means space" `Quick raw_plus]]
