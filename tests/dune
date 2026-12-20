@@ -12,3 +12,14 @@
 (rule
  (alias runtest)
  (action (run %{exe:backend.exe} --verbose)))
+(library
+ (name browser_support)
+ (modules browser_support)
+ (libraries registration_app playwright eio_main unix))
+(executable
+ (name browser)
+ (modules browser)
+ (libraries browser_support alcotest playwright))
+(rule
+ (alias runtest)
+ (action (run %{exe:browser.exe} --verbose)))
