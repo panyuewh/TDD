@@ -12,10 +12,13 @@ let handler _socket request body =
   | `POST, "/register" ->
       let fields = Uri.query_of_encoded (Eio.Flow.read_all body) in
       let username = field fields "username" in
-      if Validation.valid_username username then
-        Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not implemented" ()
-      else Cohttp_eio.Server.respond_string ~status:`Bad_request
-        ~body:"Username is required and may contain only ASCII letters and digits." ()
+      if not (Validation.valid_username username) then
+        Cohttp_eio.Server.respond_string ~status:`Bad_request
+          ~body:"Username is required and may contain only ASCII letters and digits." ()
+      else if not (Validation.valid_password (field fields "password")) then
+        Cohttp_eio.Server.respond_string ~status:`Bad_request
+          ~body:"Password must have at least 6 characters, uppercase and lowercase letters, a digit, and ASCII punctuation." ()
+      else Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not implemented" ()
   | `GET, "/register.js" ->
       Cohttp_eio.Server.respond_string ~status:`OK
         ~headers:(Http.Header.of_list ["content-type", "text/javascript; charset=utf-8"])
