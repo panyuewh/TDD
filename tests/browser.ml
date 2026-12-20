@@ -17,7 +17,36 @@ let initial_form () =
   Alcotest.(check (option string)) "submit button" (Some "submit")
     (Locator.get_attribute "type" register)
 
+let field_guidance () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page (url ^ "/"));
+  let username = Page.get_by_label ~exact:true page "Username" in
+  let password = Page.get_by_label ~exact:true page "Password" in
+  let guidance field name expected =
+    let id = Locator.get_attribute "aria-describedby" field in
+    Alcotest.(check bool) (name ^ " has associated guidance") true
+      (Option.fold ~none:false ~some:(fun value -> value <> "") id);
+    let id = Option.get id in
+    let description = Page.locator page ("[id=\"" ^ id ^ "\"]") in
+    Expect.to_be_visible description;
+    List.iter
+      (fun text -> Expect.to_contain_text text description)
+      expected;
+    Alcotest.(check bool) (name ^ " is required") true
+      (Option.is_some (Locator.get_attribute "required" field));
+    id
+  in
+  let username_id = guidance username "Username"
+      [ "Required"; "ASCII letters and digits only" ] in
+  let password_id = guidance password "Password"
+      [ "At least 6 characters"; "uppercase ASCII letter";
+        "lowercase ASCII letter"; "digit"; "special ASCII punctuation" ] in
+  Alcotest.(check bool) "fields have their own guidance" true
+    (username_id <> password_id)
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
-    [ "registration", [ Alcotest.test_case "initial form" `Quick initial_form ] ]
+    [ "registration",
+      [ Alcotest.test_case "initial form" `Quick initial_form;
+        Alcotest.test_case "associated field guidance" `Quick field_guidance ] ]
