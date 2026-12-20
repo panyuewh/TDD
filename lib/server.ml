@@ -1,9 +1,17 @@
-let handler _socket request _body =
+let handler _socket request body =
   match Http.Request.meth request, Http.Request.resource request with
   | `GET, "/" ->
       Cohttp_eio.Server.respond_string ~status:`OK
         ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"])
         ~body:Page.registration ()
+  | `POST, "/register" ->
+      let fields = Uri.query_of_encoded (Eio.Flow.read_all body) in
+      let username = match List.assoc_opt "username" fields with
+        | Some (value :: _) -> value | _ -> "" in
+      if Validation.valid_username username then
+        Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not implemented" ()
+      else Cohttp_eio.Server.respond_string ~status:`Bad_request
+        ~body:"Username is required and may contain only ASCII letters and digits." ()
   | `GET, "/register.js" ->
       Cohttp_eio.Server.respond_string ~status:`OK
         ~headers:(Http.Header.of_list ["content-type", "text/javascript; charset=utf-8"])
