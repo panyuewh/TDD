@@ -67,10 +67,33 @@ let register_success () =
   Locator.fill "Abcd1+" (Page.get_by_label page ~exact:true "Password");
   Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
   Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful")
+let live_feedback () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page url);
+  let username = Page.get_by_label page "Username" in
+  let password = Page.get_by_label page ~exact:true "Password" in
+  Locator.fill "bad name" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Expect.to_have_text "Use only letters and digits." (Page.locator page "#username-feedback");
+  Locator.fill "User42" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Expect.to_have_text "" (Page.locator page "#username-feedback");
+  Locator.fill "A" password;
+  Expect.to_have_attribute "data-met" ~value:"true" (Page.locator page "#rule-upper");
+  Expect.to_have_attribute "data-met" ~value:"false" (Page.locator page "#rule-length");
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Locator.fill "Abcd1!" password;
+  List.iter (fun id -> Expect.to_have_attribute "data-met" ~value:"true" (Page.locator page id))
+    ["#rule-length"; "#rule-upper"; "#rule-lower"; "#rule-digit"; "#rule-symbol"];
+  Expect.to_have_attribute "aria-invalid" ~value:"false" password;
+  Locator.fill "Abcd1" password;
+  Expect.to_have_attribute "data-met" ~value:"false" (Page.locator page "#rule-symbol");
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "Create Account heading" `Quick registration_page;
   Alcotest.test_case "initial accessible registration form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
   Alcotest.test_case "Register availability follows both fields" `Quick register_availability;
-  Alcotest.test_case "valid registration confirmation" `Quick register_success]]
+  Alcotest.test_case "valid registration confirmation" `Quick register_success;
+  Alcotest.test_case "live field feedback" `Quick live_feedback]]
