@@ -9,6 +9,7 @@ let registration = {|<!doctype html>
   <p id="username-hint">Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces.</p>
   <label for="password">Password</label>
   <input id="password" name="password" type="password" required aria-describedby="password-requirements">
+  <button id="toggle-password" type="button">Show password</button>
   <ul id="password-requirements">
     <li>At least 6 characters</li>
     <li>One uppercase ASCII letter (A–Z)</li>
@@ -18,4 +19,14 @@ let registration = {|<!doctype html>
   </ul>
   <button type="submit" disabled>Register</button>
 </form>
-</main></body></html>|}
+</main>
+<script>
+const password = document.getElementById('password');
+const toggle = document.getElementById('toggle-password');
+toggle.addEventListener('click', () => {
+  const show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  toggle.textContent = show ? 'Hide password' : 'Show password';
+});
+</script>
+</body></html>|}
