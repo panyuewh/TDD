@@ -1,0 +1,97 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #19314f;
+  background: #edf3fb;
+  font-synthesis: none;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  padding: 32px 16px;
+  background: radial-gradient(ellipse at 50% 0%, #f9fbff, #edf3fb 75%);
+}
+main {
+  width: min(100%, 480px);
+  margin: auto;
+  padding: 36px;
+  border: 1px solid #dfe8f4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 48px #294e7b12, 0 2px 8px #294e7b08;
+}
+h1 {
+  margin: 0 0 30px;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  font-weight: 750;
+  text-align: center;
+}
+label { display: block; font-size: 15px; font-weight: 650; margin-bottom: 8px; }
+input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 12px 14px;
+  border: 1px solid #cbd8e8;
+  border-radius: 9px;
+  background: #fcfdff;
+  font: inherit;
+  color: #19314f;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+input:focus { outline: none; border-color: #3478df; box-shadow: 0 0 0 3px #3478df1c; }
+#username-guidance { margin: 9px 0 24px; font-size: 14px; color: #526780; }
+.password-field { position: relative; }
+#password { padding-right: 56px; }
+#password-visibility {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: #607895;
+  background: transparent;
+  cursor: pointer;
+}
+#password-visibility:hover { background: #edf3fb; color: #255faf; }
+#password-guidance {
+  padding: 0;
+  margin: 14px 0 26px;
+  list-style: none;
+  color: #526780;
+  font-size: 14px;
+}
+#password-guidance li { position: relative; padding-left: 19px; margin: 7px 0; }
+#password-guidance li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #8aa6ca; }
+button[type="submit"] {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #246bd2;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 4px 10px #246bd226;
+}
+button[type="submit"]:hover:enabled { background: #1b5bb9; }
+button[type="submit"]:disabled { background: #dce8f8; color: #52749f; cursor: default; box-shadow: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid #3478df; outline-offset: 3px; }
+main > p { color: #526780; font-size: 16px; }
+a { color: #246bd2; font-weight: 600; text-underline-offset: 4px; }
+@media (max-width: 480px) {
+  body { padding: 24px 16px; }
+  main { padding: 28px 24px; border-radius: 16px; }
+  h1 { font-size: 28px; margin-bottom: 26px; }
+}

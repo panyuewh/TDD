@@ -21,3 +21,13 @@
     (echo "let registration = {registration_js|")
     (cat ../web/register.js)
     (echo "|registration_js}")))))
+
+(rule
+ (targets style.ml)
+ (deps ../web/style.css)
+ (action
+  (with-stdout-to %{targets}
+   (progn
+    (echo "let registration = {registration_css|")
+    (cat ../web/style.css)
+    (echo "|registration_css}")))))

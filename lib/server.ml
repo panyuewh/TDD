@@ -4,7 +4,7 @@ let result_page ~success =
     else "Registration unsuccessful", "Please check your username and password. Use ASCII letters and digits for the username and follow all password requirements."
   in
   Printf.sprintf {|<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><link rel="stylesheet" href="/style.css"></head>
 <body><main><h1>%s</h1><p>%s</p><a href="/">Back to registration</a></main></body></html>|}
     heading heading message
 
@@ -39,6 +39,10 @@ let handler _socket request body =
       Cohttp_eio.Server.respond_string ~status:`OK
         ~headers:(Http.Header.of_list [ "content-type", "text/javascript; charset=utf-8" ])
         ~body:Script.registration ()
+  | `GET, "/style.css" ->
+      Cohttp_eio.Server.respond_string ~status:`OK
+        ~headers:(Http.Header.of_list [ "content-type", "text/css; charset=utf-8" ])
+        ~body:Style.registration ()
   | _ -> Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not found" ()
 
 let listen ~sw ~net ~port =
