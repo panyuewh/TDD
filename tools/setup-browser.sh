@@ -26,6 +26,6 @@ if [ ! -x "$browser/chrome-linux64/chrome" ]; then
   mkdir -p "$browser"
   unzip -q "$temp/browser.zip" -d "$browser"
 fi
-export XDG_CACHE_HOME="$cache" PLAYWRIGHT_BROWSERS_PATH="$cache/ms-playwright" NODE_USE_ENV_PROXY=0
+export PLAYWRIGHT_OCAML_DRIVER="$driver" PLAYWRIGHT_BROWSERS_PATH="$cache/ms-playwright" NODE_USE_ENV_PROXY=0
 cd "$project"
 dune exec tests/prerequisite.exe -- --verbose
