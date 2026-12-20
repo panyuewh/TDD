@@ -1,3 +1,8 @@
+let field fields name =
+  match List.assoc_opt name fields with
+  | Some values -> String.concat "," values
+  | None -> ""
+
 let handler _socket request body =
   match Http.Request.meth request, Http.Request.resource request with
   | `GET, "/" ->
@@ -6,8 +11,7 @@ let handler _socket request body =
         ~body:Page.registration ()
   | `POST, "/register" ->
       let fields = Uri.query_of_encoded (Eio.Flow.read_all body) in
-      let username = match List.assoc_opt "username" fields with
-        | Some (value :: _) -> value | _ -> "" in
+      let username = field fields "username" in
       if Validation.valid_username username then
         Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not implemented" ()
       else Cohttp_eio.Server.respond_string ~status:`Bad_request
