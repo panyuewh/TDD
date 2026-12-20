@@ -67,10 +67,53 @@ let password_visibility () =
   Expect.to_have_value "Secret1!" password;
   Expect.to_be_visible (Page.get_by_role page `Button ~name:"Show password" ~exact:true)
 
+let register_validation () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page (url ^ "/"));
+  let username = Page.get_by_label ~exact:true page "Username" in
+  let password = Page.get_by_label ~exact:true page "Password" in
+  let register = Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Locator.fill "Alice123" username;
+  Expect.to_be_disabled register;
+  Locator.fill "" username;
+  Locator.fill "Aa1!bc" password;
+  Expect.to_be_disabled register;
+  Locator.fill "Alice123" username;
+  Expect.to_be_enabled register;
+  let form = Page.locator page "form" in
+  Alcotest.(check (option string)) "POST form" (Some "post")
+    (Locator.get_attribute "method" form);
+  Alcotest.(check (option string)) "registration endpoint" (Some "/register")
+    (Locator.get_attribute "action" form);
+  List.iter
+    (fun invalid ->
+      Locator.fill invalid username;
+      Expect.to_be_disabled register;
+      Locator.fill "Alice123" username;
+      Expect.to_be_enabled register)
+    [ ""; "Alice Smith"; "Alice_123"; "Al\195\175ce" ];
+  List.iter
+    (fun invalid ->
+      Locator.fill invalid password;
+      Expect.to_be_disabled register;
+      Locator.fill "Aa1!bc" password;
+      Expect.to_be_enabled register)
+    [ ""; "Aa1!b"; "aa1!bc"; "AA1!BC"; "AaB!bc"; "Aa12bc";
+      "Aa1 bc"; "Aa1\226\128\148bc"; "Aa1!\195\169" ];
+  List.iter
+    (fun valid ->
+      Locator.fill valid password;
+      Expect.to_be_enabled register)
+    [ "Aa1_bc"; "Aa1~bc"; "Aa1! b"; "Aa1!\195\169\195\169" ];
+  List.iter
+    (fun valid -> Locator.fill valid username; Expect.to_be_enabled register)
+    [ "AZaz"; "012345" ]
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
     [ "registration",
       [ Alcotest.test_case "initial form" `Quick initial_form;
         Alcotest.test_case "associated field guidance" `Quick field_guidance;
-        Alcotest.test_case "password visibility" `Quick password_visibility ] ]
+        Alcotest.test_case "password visibility" `Quick password_visibility;
+        Alcotest.test_case "registration validation" `Quick register_validation ] ]
