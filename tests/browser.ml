@@ -83,10 +83,31 @@ let responsive_layout () =
     Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output bytes)
   ) [1280, 900, "desktop.png"; 390, 844, "mobile.png"; 701, 948, "wireframe-viewport.png"]
 
+let registration_confirmation () =
+  List.iter (fun (width, height, screenshot) -> Browser_support.with_page @@ fun page ->
+    Playwright.Page.set_viewport_size page (width, height);
+    Playwright.Locator.fill "Alice123" (Playwright.Page.get_by_label page "Username" ~exact:true);
+    Playwright.Locator.fill "Aa1!xy" (Playwright.Page.get_by_label page "Password" ~exact:true);
+    Playwright.Locator.click (Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true);
+    Playwright.Expect.to_be_visible (Playwright.Page.get_by_role page `Heading ~name:"Registration successful" ~exact:true);
+    let clean = Playwright.Page.evaluate page {|() => !location.href.includes('Aa1') && !document.body.textContent.includes('Aa1!xy')|} in
+    Alcotest.(check bool) "password not reflected" true (Playwright.Js.to_bool clean);
+    let layout = Playwright.Page.evaluate page {|() => {
+      const panel = document.querySelector('main').getBoundingClientRect();
+      return !!document.querySelector('meta[name="viewport"]') && panel.width <= 600
+        && Math.abs(panel.x + panel.width / 2 - innerWidth / 2) < 2
+        && document.documentElement.scrollWidth <= innerWidth;
+    }|} in
+    Alcotest.(check bool) "responsive confirmation" true (Playwright.Js.to_bool layout);
+    let output = open_out_bin screenshot in
+    Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output (Playwright.Page.screenshot page ~full_page:true))
+  ) [1280, 900, "confirmation-desktop.png"; 390, 844, "confirmation-mobile.png"]
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "registration heading" `Quick registration_page;
   Alcotest.test_case "accessible initial form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
   Alcotest.test_case "live register state" `Quick live_register_state;
-  Alcotest.test_case "responsive registration layout" `Quick responsive_layout]]
+  Alcotest.test_case "responsive registration layout" `Quick responsive_layout;
+  Alcotest.test_case "responsive registration confirmation" `Quick registration_confirmation]]
