@@ -13,3 +13,14 @@
 (rule
  (alias runtest)
  (action (progn (run %{exe:smoke.exe} --verbose) (run %{exe:prerequisite.exe} --headed --verbose))))
+(library
+ (name registration_test_support)
+ (modules browser_support)
+ (libraries registration_app browser_test_support playwright eio_main unix))
+(executable
+ (name browser)
+ (modules browser)
+ (libraries registration_test_support alcotest playwright))
+(rule
+ (alias runtest)
+ (action (run %{exe:browser.exe} --verbose)))
