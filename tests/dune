@@ -13,9 +13,22 @@
  (modules prerequisite)
  (libraries browser_test_support alcotest playwright eio_main))
 
+(executable
+ (name backend)
+ (modules backend)
+ (libraries registration_app alcotest))
+
 (rule
- (alias runtest)
+ (alias runtest-backend)
+ (action (run %{exe:backend.exe} --verbose)))
+
+(rule
+ (alias runtest-prerequisite)
  (action
   (progn
    (run %{exe:smoke.exe} --verbose)
    (run %{exe:prerequisite.exe} --headed --verbose))))
+
+(alias
+ (name runtest)
+ (deps (alias runtest-prerequisite) (alias runtest-backend)))
