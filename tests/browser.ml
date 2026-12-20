@@ -117,6 +117,49 @@ let successful_registration () =
   Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
   Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful")
 
+let responsive_layout width height filename () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  Page.set_viewport_size page (width, height);
+  ignore (Page.goto page (url ^ "/"));
+  let screenshot = Page.screenshot ~full_page:true page in
+  let output = open_out_bin filename in
+  Fun.protect ~finally:(fun () -> close_out output)
+    (fun () -> output_string output screenshot);
+  let check name javascript =
+    Alcotest.(check bool) name true (Js.to_bool (Page.evaluate page javascript))
+  in
+  check "centered constrained card" {|() => {
+    const r = document.querySelector('main').getBoundingClientRect();
+    return r.width <= 600 && r.width >= 280 && r.left >= 12
+      && Math.abs(r.left + r.width / 2 - innerWidth / 2) <= 2;
+  }|};
+  check "fields and guidance follow labels vertically" {|() => {
+    const selectors = ['h1', 'label[for="username"]', '#username', '#username-guidance',
+      'label[for="password"]', '#password', '#password-guidance', 'button[type="submit"]'];
+    const rects = selectors.map(s => document.querySelector(s).getBoundingClientRect());
+    return rects.every((r, i) => i === 0 || r.top >= rects[i - 1].bottom);
+  }|};
+  check "full-width aligned fields and submit" {|() => {
+    const rects = ['#username', '#password', 'button[type="submit"]']
+      .map(s => document.querySelector(s).getBoundingClientRect());
+    return rects.every(r => Math.abs(r.left - rects[0].left) <= 2
+      && Math.abs(r.width - rects[0].width) <= 2)
+      && rects[0].width >= document.querySelector('main').getBoundingClientRect().width * 0.7;
+  }|};
+  check "comfortable touch controls and inset eye toggle" {|() => {
+    const input = document.querySelector('#password').getBoundingClientRect();
+    const eye = document.querySelector('#password-visibility').getBoundingClientRect();
+    return ['#username', '#password', '#password-visibility', 'button[type="submit"]']
+      .every(s => document.querySelector(s).getBoundingClientRect().height >= 44)
+      && eye.width >= 44 && eye.right <= input.right - 2
+      && eye.left >= input.left && Math.abs(eye.top + eye.height / 2 - input.top - input.height / 2) <= 2;
+  }|};
+  check "readable text and no horizontal scrolling" {|() => {
+    return ['label', 'input', '#username-guidance', '#password-guidance', 'button[type="submit"]']
+      .every(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize) >= 14)
+      && document.documentElement.scrollWidth <= innerWidth;
+  }|}
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
@@ -125,4 +168,6 @@ let () =
         Alcotest.test_case "associated field guidance" `Quick field_guidance;
         Alcotest.test_case "password visibility" `Quick password_visibility;
         Alcotest.test_case "registration validation" `Quick register_validation;
-        Alcotest.test_case "successful registration" `Quick successful_registration ] ]
+        Alcotest.test_case "successful registration" `Quick successful_registration;
+        Alcotest.test_case "desktop layout" `Quick (responsive_layout 1280 900 "desktop.png");
+        Alcotest.test_case "mobile layout" `Quick (responsive_layout 360 800 "mobile.png") ] ]
