@@ -1,4 +1,4 @@
-let with_submission fields test =
+let with_submission ?raw fields test =
   Eio_main.run @@ fun env ->
   Eio.Switch.run @@ fun sw ->
   let socket = Registration_app.Server.listen ~sw ~net:env#net ~port:0 in
@@ -8,7 +8,7 @@ let with_submission fields test =
     (fun () -> Registration_app.Server.serve socket)
     (fun () ->
       let client = Cohttp_eio.Client.make ~https:None env#net in
-      let body = Uri.encoded_of_query (List.map (fun (key, value) -> key, [value]) fields) in
+      let body = Option.value raw ~default:(Uri.encoded_of_query (List.map (fun (key, value) -> key, [value]) fields)) in
       let response, body = Cohttp_eio.Client.post client ~sw
           ~headers:(Http.Header.of_list ["content-type", "application/x-www-form-urlencoded"])
           ~body:(Cohttp_eio.Body.of_string body)
@@ -30,4 +30,9 @@ let username_tests =
     Alcotest.(check int) "rejected" 400 status;
     Alcotest.(check bool) "useful username error" true (contains text "Username")))
 
-let () = Alcotest.run "Backend" ["invalid username HTTP", username_tests]
+let raw_comma () =
+  with_submission ~raw:"username=User,Name&password=Abcd1%21" [] @@ fun status text ->
+  Alcotest.(check int) "literal comma rejected" 400 status;
+  Alcotest.(check bool) "useful username error" true (contains text "Username")
+let () = Alcotest.run "Backend" ["invalid username HTTP", username_tests;
+  "raw form", [Alcotest.test_case "literal comma username" `Quick raw_comma]]
