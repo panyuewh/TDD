@@ -14,6 +14,13 @@
       <p id="username-guidance">Required. ASCII letters and digits only (A–Z, a–z, 0–9).</p>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" required aria-describedby="password-guidance">
+      <button id="password-visibility" type="button" aria-label="Show password" aria-controls="password">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+          <path id="eye-slash" d="m3 3 18 18" style="display: none"></path>
+        </svg>
+      </button>
       <ul id="password-guidance">
         <li>At least 6 characters.</li>
         <li>One uppercase ASCII letter (A–Z).</li>
@@ -24,5 +31,6 @@
       <button type="submit" disabled>Register</button>
     </form>
   </main>
+  <script src="/register.js" defer></script>
 </body>
 </html>

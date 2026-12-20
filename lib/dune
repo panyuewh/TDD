@@ -11,3 +11,13 @@
     (echo "let registration = {registration_html|")
     (cat ../web/register.html)
     (echo "|registration_html}")))))
+
+(rule
+ (targets script.ml)
+ (deps ../web/register.js)
+ (action
+  (with-stdout-to %{targets}
+   (progn
+    (echo "let registration = {registration_js|")
+    (cat ../web/register.js)
+    (echo "|registration_js}")))))
