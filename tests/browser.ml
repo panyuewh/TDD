@@ -103,6 +103,28 @@ let registration_confirmation () =
     Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output (Playwright.Page.screenshot page ~full_page:true))
   ) [1280, 900, "confirmation-desktop.png"; 390, 844, "confirmation-mobile.png"]
 
+let live_feedback () =
+  Browser_support.with_page @@ fun page ->
+  Playwright.Page.set_viewport_size page (390, 844);
+  let username = Playwright.Page.get_by_label page "Username" ~exact:true in
+  let password = Playwright.Page.get_by_label page "Password" ~exact:true in
+  Playwright.Locator.fill "Alice!" username;
+  Playwright.Expect.to_be_visible ~timeout:2000. (Playwright.Page.get_by_text page "Use only ASCII letters and digits." ~exact:true);
+  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Playwright.Locator.fill "Alice123" username;
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "Username is valid." ~exact:true);
+  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Playwright.Locator.fill "Aa1" password;
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_role page `Status ~name:"Password requirements" ~exact:true);
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "3 of 5 requirements met." ~exact:true);
+  let output = open_out_bin "feedback-mobile.png" in
+  Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output (Playwright.Page.screenshot page ~full_page:true));
+  Playwright.Locator.fill "Aa1!xy" password;
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "5 of 5 requirements met." ~exact:true);
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "✓ At least 6 characters" ~exact:true);
+  Playwright.Locator.fill "Aa1xy" password;
+  Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "3 of 5 requirements met." ~exact:true)
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "registration heading" `Quick registration_page;
   Alcotest.test_case "accessible initial form" `Quick initial_form;
@@ -110,4 +132,5 @@ let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
   Alcotest.test_case "live register state" `Quick live_register_state;
   Alcotest.test_case "responsive registration layout" `Quick responsive_layout;
-  Alcotest.test_case "responsive registration confirmation" `Quick registration_confirmation]]
+  Alcotest.test_case "responsive registration confirmation" `Quick registration_confirmation;
+  Alcotest.test_case "live field feedback" `Quick live_feedback]]
