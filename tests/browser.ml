@@ -62,9 +62,31 @@ let live_register_state () =
   List.iter (fun value -> Playwright.Locator.fill value password; Playwright.Expect.to_be_enabled register)
     ["Aa1!😀x"; "Aa1! x"; "Aa1,xy"]
 
+let responsive_layout () =
+  List.iter (fun (width, height, screenshot) -> Browser_support.with_page @@ fun page ->
+    Playwright.Page.set_viewport_size page (width, height);
+    let result = Playwright.Page.evaluate page {|() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const panel = rect('main'), form = rect('form'), username = rect('#username'), password = rect('#password');
+      const toggle = rect('#toggle-password'), register = rect('#register');
+      const label = rect('label[for="username"]');
+      return panel.width <= 600 && Math.abs(panel.x + panel.width / 2 - innerWidth / 2) < 2
+        && label.bottom <= username.top && password.top > username.bottom
+        && Math.abs(toggle.top - password.top) < 4 && toggle.right <= password.right
+        && Math.abs(register.width - form.width) < 2 && register.height >= 44
+        && username.height >= 44 && password.height >= 44 && toggle.height >= 44
+        && document.documentElement.scrollWidth <= innerWidth;
+    }|} in
+    Alcotest.(check bool) "responsive stacked layout" true (Playwright.Js.to_bool result);
+    let bytes = Playwright.Page.screenshot page ~full_page:true in
+    let output = open_out_bin screenshot in
+    Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output bytes)
+  ) [1280, 900, "desktop.png"; 390, 844, "mobile.png"; 701, 948, "wireframe-viewport.png"]
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "registration heading" `Quick registration_page;
   Alcotest.test_case "accessible initial form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
-  Alcotest.test_case "live register state" `Quick live_register_state]]
+  Alcotest.test_case "live register state" `Quick live_register_state;
+  Alcotest.test_case "responsive registration layout" `Quick responsive_layout]]
