@@ -10,9 +10,9 @@ let initial_form () = Browser_support.with_page @@ fun page ->
   Playwright.Expect.to_have_attribute "type" ~value:"password" password;
   Playwright.Expect.to_be_disabled (Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true);
   List.iter (fun text -> Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page text ~exact:true))
-    ["Only ASCII letters and numbers. No spaces."; "At least 6 characters";
+    ["Letters (A–Z, a–z) and numbers (0–9) only."; "At least 6 characters";
      "One uppercase letter (A–Z)"; "One lowercase letter (a–z)";
-     "One number (0–9)"; "One ASCII punctuation mark (!, @, #). Whitespace doesn't count."]
+     "One number (0–9)"; "One ASCII symbol (e.g. ! @ #), not a space."]
 
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "accessible initial registration form" `Quick initial_form]]

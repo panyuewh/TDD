@@ -1,7 +1,11 @@
+(library
+ (name browser_runtime)
+ (modules browser_runtime)
+ (libraries unix))
 (executable
  (name prerequisite)
  (modules prerequisite)
- (libraries alcotest playwright eio_main unix))
+ (libraries browser_runtime alcotest playwright eio_main unix))
 (rule
  (alias runtest)
  (action (run %{exe:prerequisite.exe} --verbose)))
@@ -15,7 +19,7 @@
 (library
  (name browser_support)
  (modules browser_support)
- (libraries registration_app playwright eio_main unix))
+ (libraries browser_runtime registration_app playwright eio_main unix))
 (executable
  (name browser)
  (modules browser)
