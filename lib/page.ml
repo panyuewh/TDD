@@ -5,9 +5,17 @@ let registration = {|<!doctype html>
 <h1>Create Account</h1>
 <form>
   <label for="username">Username</label>
-  <input id="username" name="username" type="text">
+  <input id="username" name="username" type="text" required aria-describedby="username-hint">
+  <p id="username-hint">Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces.</p>
   <label for="password">Password</label>
-  <input id="password" name="password" type="password">
+  <input id="password" name="password" type="password" required aria-describedby="password-requirements">
+  <ul id="password-requirements">
+    <li>At least 6 characters</li>
+    <li>One uppercase ASCII letter (A–Z)</li>
+    <li>One lowercase ASCII letter (a–z)</li>
+    <li>One digit (0–9)</li>
+    <li>One ASCII punctuation character, such as !, @ or # (whitespace does not count)</li>
+  </ul>
   <button type="submit" disabled>Register</button>
 </form>
 </main></body></html>|}
