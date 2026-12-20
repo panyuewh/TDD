@@ -14,5 +14,18 @@ let initial_form () = Browser_support.with_page @@ fun page ->
      "One uppercase letter (A–Z)"; "One lowercase letter (a–z)";
      "One number (0–9)"; "One ASCII symbol (e.g. ! @ #), not a space."]
 
+let password_visibility () = Browser_support.with_page @@ fun page ->
+  let password = Playwright.Page.get_by_label page "Password" ~exact:true in
+  Playwright.Locator.fill "Aa1!xy" password;
+  let show = Playwright.Page.get_by_role page `Button ~name:"Show password" ~exact:true in
+  Playwright.Expect.to_be_visible ~timeout:2000. show;
+  Playwright.Locator.click show;
+  Playwright.Expect.to_have_attribute "type" ~value:"text" password;
+  Playwright.Expect.to_have_value "Aa1!xy" password;
+  Playwright.Locator.click (Playwright.Page.get_by_role page `Button ~name:"Hide password" ~exact:true);
+  Playwright.Expect.to_have_attribute "type" ~value:"password" password;
+  Playwright.Expect.to_have_value "Aa1!xy" password
+
 let () = Alcotest.run "Registration browser" ["page", [
-  Alcotest.test_case "accessible initial registration form" `Quick initial_form]]
+  Alcotest.test_case "accessible initial registration form" `Quick initial_form;
+  Alcotest.test_case "password visibility preserves value" `Quick password_visibility]]
