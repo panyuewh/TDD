@@ -19,9 +19,41 @@ let password_rules () =
     Alcotest.(check bool) value punctuation (Registration_app.Validation.password value)
   done
 
+let request_body encoded test =
+  Eio_main.run @@ fun env ->
+  Eio.Switch.run @@ fun sw ->
+  let socket = Eio.Net.listen env#net ~sw ~backlog:128 ~reuse_addr:true
+    (`Tcp (Eio.Net.Ipaddr.V4.loopback, 0)) in
+  let port = match Eio.Net.listening_addr socket with `Tcp (_, port) -> port | _ -> assert false in
+  Eio.Fiber.first (fun () -> Registration_app.Server.run socket) @@ fun () ->
+  Eio.Time.with_timeout_exn env#clock 10. @@ fun () ->
+  let client = Cohttp_eio.Client.make ~https:None env#net in
+  let response, body = Cohttp_eio.Client.post client ~sw
+    ~headers:(Http.Header.of_list ["content-type", "application/x-www-form-urlencoded"])
+    ~body:(Cohttp_eio.Body.of_string encoded)
+    (Uri.of_string (Printf.sprintf "http://127.0.0.1:%d/" port)) in
+  let body = Eio.Buf_read.(parse_exn take_all) body ~max_size:65536 in
+  test response body
+
+let contains text value =
+  try ignore (Str.search_forward (Str.regexp_string text) value 0); true with Not_found -> false
+
+let rejected_submissions () =
+  List.iter (fun fields -> request_body (Uri.encoded_of_query fields) @@ fun response body ->
+    Alcotest.(check int) "invalid POST rejected" 400 (Http.Status.to_int (Http.Response.status response));
+    Alcotest.(check bool) "HTML feedback" true (contains "<!doctype html>" body);
+    Alcotest.(check bool) "clear feedback" true (contains "Check your details" body);
+    Alcotest.(check bool) "retry link" true (contains "Try again" body);
+    Alcotest.(check bool) "password never echoed" false (contains "Aa1!xy" body))
+    [[]; ["password", ["Aa1!xy"]]; ["username", ["Alice123"]];
+     ["username", ["Alice Smith"]; "password", ["Aa1!xy"]];
+     ["username", ["Alice123"]; "password", ["Aa1 xx"]];
+     ["username", ["Alice123"]; "password", ["Aa1!x"]]]
+
 let () = Alcotest.run "Registration backend" ["validation", [
   Alcotest.test_case "required ASCII username" `Quick username_rules;
   Alcotest.test_case "password requirements and scalar length" `Quick password_rules;
   Alcotest.test_case "malformed UTF-8 rejected" `Quick (fun () ->
     List.iter (fun value -> Alcotest.(check bool) "invalid UTF-8" false
-      (Registration_app.Validation.password value)) ["Aa1!x\255"; "Aa1!x\192\175"])]]
+      (Registration_app.Validation.password value)) ["Aa1!x\255"; "Aa1!x\192\175"])];
+  "http", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejected_submissions]]
