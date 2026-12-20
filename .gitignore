@@ -65,3 +65,6 @@ test-results/
 # Screenshots from running the browser test executable at the project root
 /desktop.png
 /mobile.png
+
+/confirmation-desktop.png
+/confirmation-mobile.png

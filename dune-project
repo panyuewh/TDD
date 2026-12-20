@@ -18,5 +18,6 @@
   (eio (>= 1.0))
   eio_main
   cohttp-eio
+  uri
   (alcotest :with-test)
   (playwright :with-test)))

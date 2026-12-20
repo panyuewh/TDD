@@ -1,4 +1,4 @@
-(library (name registration_app) (libraries eio cohttp-eio))
+(library (name registration_app) (libraries eio cohttp-eio uri))
 (rule
  (targets page.ml)
  (deps ../web/register.html)

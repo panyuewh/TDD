@@ -25,7 +25,7 @@ prompt, and wireframe for your own project.
 
 ### 1. Set Up Your Environment
 
-Use OCaml 5.2+, Dune 3.21+, and Node.js 20+ on Linux. From the project root, run:
+Use OCaml 5.2+, Dune 3.21+, and Node.js 20+ on Linux x86-64. From the project root, run:
 
 ```sh
 ALL_PROXY=socks5h://127.0.0.1:1080 \
@@ -69,10 +69,11 @@ The agent builds the application autonomously, following `AGENTS.md` and `SPEC.m
 dune build
 
 # Backend tests
-dune build @runtest-backend --force
+dune exec tests/backend.exe -- --verbose
 
 # Browser tests, including the Chromium prerequisite check
-dune build @runtest-browser --force
+dune exec tests/prerequisite.exe -- --headed --verbose
+dune exec tests/browser.exe -- --verbose
 ```
 
 Run the complete build and test suite with verbose output:
@@ -82,9 +83,8 @@ dune build --display verbose
 dune runtest --force --display verbose
 ```
 
-Both test aliases print verbose
-Alcotest results. The browser alias first verifies the OCaml runtime and a real
-headed Chromium session, then runs the registration tests in headless Chromium.
+The complete suite prints verbose Alcotest results, verifies the OCaml runtime and a real
+headed Chromium session, and runs registration tests in headless Chromium.
 Missing runtime or browser prerequisites fail the suite.
 
 To watch all registration tests in headed Chromium:
@@ -94,8 +94,15 @@ REGISTRATION_HEADED=1 dune runtest --force --display verbose
 ```
 
 Browser tests start the Eio/cohttp-eio application on an ephemeral local port and
-close the server and browser even when a test fails. Screenshots are generated at
-`_build/default/tests/desktop.png` and `_build/default/tests/mobile.png`.
+close the server and browser even when a test fails. Dune may discard screenshots produced inside its test sandbox. To keep screenshots,
+run the browser executable directly from the project root:
+
+```sh
+dune exec tests/browser.exe -- --verbose
+```
+
+This writes ignored `desktop.png`, `mobile.png`, `confirmation-desktop.png`, and
+`confirmation-mobile.png` in the current directory.
 
 To see the complete TDD development history:
 
@@ -106,7 +113,7 @@ git log --oneline --reverse
 ### 5. Launch the App
 
 ```sh
-dune exec registration
+dune exec app
 ```
 
 Open http://127.0.0.1:5000 in your browser. Press Ctrl+C to stop.
