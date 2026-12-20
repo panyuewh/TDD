@@ -1,2 +1,3 @@
 (library
- (name registration_app))
+ (name registration_app)
+ (libraries eio cohttp-eio))
