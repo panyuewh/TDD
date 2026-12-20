@@ -40,8 +40,31 @@ let password_visibility () =
   Playwright.Expect.to_have_value "Ab1!xy" password;
   Playwright.Expect.to_be_visible show
 
+let live_register_state () =
+  Browser_support.with_page @@ fun page ->
+  let username = Playwright.Page.get_by_label page "Username" ~exact:true in
+  let password = Playwright.Page.get_by_label page "Password" ~exact:true in
+  let register = Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Playwright.Locator.fill "Alice123" username;
+  Playwright.Locator.fill "Aa1!xy" password;
+  Playwright.Expect.to_be_enabled ~timeout:2000. register;
+  List.iter (fun value ->
+    Playwright.Locator.fill value username;
+    Playwright.Expect.to_be_disabled register;
+    Playwright.Locator.fill "Alice123" username;
+    Playwright.Expect.to_be_enabled register) [""; "Alice Smith"; "Alice!"; "éclair"];
+  List.iter (fun value ->
+    Playwright.Locator.fill value password;
+    Playwright.Expect.to_be_disabled register;
+    Playwright.Locator.fill "Aa1!xy" password;
+    Playwright.Expect.to_be_enabled register)
+    [""; "Aa1!x"; "Aa1!😀"; "aa1!xx"; "AA1!XX"; "Aab!xx"; "Aa1 xx"; "Aa1。xx"];
+  List.iter (fun value -> Playwright.Locator.fill value password; Playwright.Expect.to_be_enabled register)
+    ["Aa1!😀x"; "Aa1! x"; "Aa1,xy"]
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "registration heading" `Quick registration_page;
   Alcotest.test_case "accessible initial form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
-  Alcotest.test_case "password visibility preserves value" `Quick password_visibility]]
+  Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
+  Alcotest.test_case "live register state" `Quick live_register_state]]
