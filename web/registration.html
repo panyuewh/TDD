@@ -1,0 +1,21 @@
+<main>
+<h1>Create Account</h1>
+<form method="post" action="/">
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" required aria-describedby="username-hint">
+  <p id="username-hint">Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces.</p>
+  <label for="password">Password</label>
+  <div class="password-row">
+    <input id="password" name="password" type="password" required aria-describedby="password-requirements">
+    <button id="toggle-password" type="button" aria-label="Show password"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <ul id="password-requirements">
+    <li>At least 6 characters</li>
+    <li>One uppercase ASCII letter (A–Z)</li>
+    <li>One lowercase ASCII letter (a–z)</li>
+    <li>One digit (0–9)</li>
+    <li>One ASCII punctuation character, such as !, @ or # (whitespace does not count)</li>
+  </ul>
+  <button id="register" type="submit" disabled>Register</button>
+</form>
+</main>
