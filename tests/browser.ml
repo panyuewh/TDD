@@ -60,9 +60,17 @@ let register_availability () =
     Expect.to_be_enabled register)
     [""; "Ab1!x"; "abcd1!"; "ABCD1!"; "Abcde!"; "Abcde1";
      "Abcd1 "; "Abcd1\t"; "Abcd1é"; "Abcd1😀"; "Ab1!😀"]
+let register_success () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page url);
+  Locator.fill "User42" (Page.get_by_label page "Username");
+  Locator.fill "Abcd1+" (Page.get_by_label page ~exact:true "Password");
+  Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful")
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "Create Account heading" `Quick registration_page;
   Alcotest.test_case "initial accessible registration form" `Quick initial_form;
   Alcotest.test_case "accessible field guidance" `Quick field_guidance;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
-  Alcotest.test_case "Register availability follows both fields" `Quick register_availability]]
+  Alcotest.test_case "Register availability follows both fields" `Quick register_availability;
+  Alcotest.test_case "valid registration confirmation" `Quick register_success]]

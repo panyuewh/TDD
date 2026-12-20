@@ -51,7 +51,16 @@ let raw_plus () =
   with_submission ~raw:"username=User42&password=Abcd1+" [] @@ fun status text ->
   Alcotest.(check int) "plus decoded as space" 400 status;
   Alcotest.(check bool) "useful password error" true (contains text "Password")
+let valid_tests =
+  ["six character boundary", "User42", "Abcd1+";
+   "Unicode and space", "123", "Ab1!é ";
+   "Unicode six characters", "AZaz", "Ab1!éé"]
+  |> List.map (fun (name, username, password) -> Alcotest.test_case name `Quick (fun () ->
+    with_submission ["username", username; "password", password] @@ fun status text ->
+    Alcotest.(check int) "accepted" 200 status;
+    Alcotest.(check bool) "confirmation" true (contains text "Registration successful");
+    Alcotest.(check bool) "password not echoed" false (contains text password)))
 let () = Alcotest.run "Backend" ["invalid username HTTP", username_tests;
-  "invalid password HTTP", password_tests;
+  "invalid password HTTP", password_tests; "valid registration", valid_tests;
   "raw form", [Alcotest.test_case "literal comma username" `Quick raw_comma;
     Alcotest.test_case "plus means space" `Quick raw_plus]]
