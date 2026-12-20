@@ -54,7 +54,11 @@ let live_validation () = Browser_support.with_page @@ fun page ->
   Playwright.Expect.to_be_enabled register;
   Playwright.Locator.fill "Aa1 xx" password;
   Playwright.Expect.to_have_attribute "data-valid" ~value:"false" (Playwright.Page.locator page "#password-requirements li:last-child");
-  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" password
+  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Playwright.Page.set_viewport_size page (390, 844);
+  let bytes = Playwright.Page.screenshot page ~full_page:true in
+  let out = open_out_bin "feedback-mobile.png" in
+  Fun.protect ~finally:(fun () -> close_out out) (fun () -> output_string out bytes)
 
 let successful_registration () = Browser_support.with_page @@ fun page ->
   Playwright.Locator.fill "Alice123" (Playwright.Page.get_by_label page "Username" ~exact:true);
