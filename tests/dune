@@ -16,3 +16,10 @@
 (rule
  (alias runtest)
  (action (run %{exe:browser.exe} --verbose)))
+(executable
+ (name backend)
+ (modules backend)
+ (libraries registration_app alcotest eio_main cohttp-eio uri str))
+(rule
+ (alias runtest)
+ (action (run %{exe:backend.exe} --verbose)))
