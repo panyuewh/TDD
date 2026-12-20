@@ -7,7 +7,7 @@ let initial_form () =
   Registration_test_support.Browser_support.with_page @@ fun page url ->
   ignore (Page.goto page url);
   let username = Page.get_by_label page "Username" in
-  let password = Page.get_by_label page "Password" in
+  let password = Page.get_by_label page ~exact:true "Password" in
   List.iter (fun field -> Expect.to_be_visible field;
     Expect.to_have_attribute "required" ~value:"" field;
     Expect.to_have_value "" field) [username; password];
@@ -22,12 +22,24 @@ let field_guidance () =
   ignore (Page.goto page url);
   Expect.to_have_attribute "aria-describedby" ~value:"username-help" (Page.get_by_label page "Username");
   Expect.to_have_text "Only ASCII letters (A–Z, a–z) and digits (0–9)." (Page.locator page "#username-help");
-  Expect.to_have_attribute "aria-describedby" ~value:"password-help" (Page.get_by_label page "Password");
+  Expect.to_have_attribute "aria-describedby" ~value:"password-help" (Page.get_by_label page ~exact:true "Password");
   List.iter (fun text -> Expect.to_be_visible (Page.get_by_text page text))
     ["At least 6 characters"; "One uppercase ASCII letter (A–Z)";
      "One lowercase ASCII letter (a–z)"; "One digit (0–9)";
      "One ASCII punctuation character (for example !, @, #)"]
+let password_visibility () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page url);
+  let password = Page.get_by_label page ~exact:true "Password" in
+  Locator.fill "Abcd1!" password;
+  Locator.click (Page.get_by_role page `Button ~name:"Show password");
+  Expect.to_have_attribute "type" ~value:"text" password;
+  Expect.to_have_value "Abcd1!" password;
+  Locator.click (Page.get_by_role page `Button ~name:"Hide password");
+  Expect.to_have_attribute "type" ~value:"password" password;
+  Expect.to_have_value "Abcd1!" password
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "Create Account heading" `Quick registration_page;
   Alcotest.test_case "initial accessible registration form" `Quick initial_form;
-  Alcotest.test_case "accessible field guidance" `Quick field_guidance]]
+  Alcotest.test_case "accessible field guidance" `Quick field_guidance;
+  Alcotest.test_case "password visibility preserves value" `Quick password_visibility]]
