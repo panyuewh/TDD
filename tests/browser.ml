@@ -26,6 +26,37 @@ let password_visibility () = Browser_support.with_page @@ fun page ->
   Playwright.Expect.to_have_attribute "type" ~value:"password" password;
   Playwright.Expect.to_have_value "Aa1!xy" password
 
+let live_validation () = Browser_support.with_page @@ fun page ->
+  let username = Playwright.Page.get_by_label page "Username" ~exact:true in
+  let password = Playwright.Page.get_by_label page "Password" ~exact:true in
+  let register = Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true in
+  Playwright.Locator.fill "Alice123" username;
+  Playwright.Locator.fill "Aa1!xy" password;
+  Playwright.Expect.to_be_enabled ~timeout:2000. register;
+  for index = 0 to 4 do
+    Playwright.Expect.to_have_attribute "data-valid" ~value:"true"
+      (Playwright.Page.locator page (Printf.sprintf "#password-requirements li:nth-child(%d)" (index + 1)))
+  done;
+  List.iter (fun value ->
+    Playwright.Locator.fill value username;
+    Playwright.Expect.to_be_disabled register;
+    Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+    Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "Use only A–Z, a–z and 0–9. No spaces." ~exact:true);
+    Playwright.Locator.fill "Alice123" username;
+    Playwright.Expect.to_be_enabled register) [""; "Alice Smith"; "a_b"; "éclair"];
+  List.iter (fun value ->
+    Playwright.Locator.fill value password;
+    Playwright.Expect.to_be_disabled register;
+    Playwright.Locator.fill "Aa1!xy" password;
+    Playwright.Expect.to_be_enabled register)
+    [""; "Aa1!x"; "Aa1!é"; "aa1!xx"; "AA1!XX"; "Aab!xx"; "Aa1 xx"; "Aa1\txx"; "Aa1。xx"];
+  Playwright.Locator.fill "Aa1!éé" password;
+  Playwright.Expect.to_be_enabled register;
+  Playwright.Locator.fill "Aa1 xx" password;
+  Playwright.Expect.to_have_attribute "data-valid" ~value:"false" (Playwright.Page.locator page "#password-requirements li:last-child");
+  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" password
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "accessible initial registration form" `Quick initial_form;
-  Alcotest.test_case "password visibility preserves value" `Quick password_visibility]]
+  Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
+  Alcotest.test_case "live validation and feedback" `Quick live_validation]]
