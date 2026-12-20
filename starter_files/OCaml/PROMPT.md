@@ -2,12 +2,45 @@ Build the OCaml registration application described in SPEC.md, using `wireframe.
 
 Follow the Test-Driven Development workflow in `AGENTS.md`. Independently discover the features and implement them autonomously in small, complete TDD cycles.
 
-Use Alcotest for backend tests, and the OCaml Playwright binding with real Chromium for browser tests. Only use Dune to manage OCaml packages.
+Use latest Astra model for Arch agent and Sol model for Dev agent.
 
 When finished, show the verbose test results, ordered Git history, and instructions to launch the application. Report any blockers instead of claiming success.
 
+====== Subagents ======
+
+Build the OCaml registration application described in `SPEC.md`, using `wireframe.png` as the visual reference.
+
+Follow all instructions and the Test-Driven Development workflow in `AGENTS.md`.
+
+Delegate work to subagents with explicit model selections:
+
+- **Arch (latest Astra model):** Requirements analysis, feature planning, acceptance criteria, and code review.
+- **Dev (latest Sol model):** Environment setup, implementation, testing, refactoring, and Git commits.
+
+Resolve the latest available models before spawning subagents and announce their exact model names. If either model is unavailable, report the blocker instead of silently substituting another model.
+
+Work autonomously. Independently discover features from `SPEC.md` and implement them in small, complete TDD cycles without predetermining the number of cycles.
+
+For each cycle, have Arch plan the next feature, Dev complete the RED–GREEN–REFACTOR workflow, and Arch review the resulting changes. Have Dev resolve any review findings and rerun the relevant tests before proceeding to the next cycle.
+
+Preserve the separate, sequential TDD commits required by `AGENTS.md`.
+
+Once all features are implemented, have Arch perform a final review against `SPEC.md`, `wireframe.png`, and `AGENTS.md`. Resolve any outstanding findings and complete all required verification.
+
+When finished, present:
+
+- Exact models used by each subagent.
+- A summary of implemented features.
+- Build results and verbose test results, confirming both backend and real Chromium browser tests ran.
+- Visual comparison against `wireframe.png`.
+- Complete chronological Git history using `git log --oneline --reverse`.
+- Verified instructions to launch the application using `dune exec app`.
+- Any remaining issues or blockers.
+
+Continue autonomously until all requirements are implemented, reviewed, and verified, or a genuine blocker prevents further progress. Never claim success without verification.
 
 
+====== Agent Team ======
 
 Build the OCaml registration application described in SPEC.md, using wireframe.png as the visual reference. Use an agent swarm and follow all instructions in AGENTS.md.
 
