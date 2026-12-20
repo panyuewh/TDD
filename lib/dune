@@ -1,3 +1,13 @@
 (library
  (name registration_app)
  (libraries eio cohttp-eio))
+
+(rule
+ (targets page.ml)
+ (deps ../web/register.html)
+ (action
+  (with-stdout-to %{targets}
+   (progn
+    (echo "let registration = {registration_html|")
+    (cat ../web/register.html)
+    (echo "|registration_html}")))))
