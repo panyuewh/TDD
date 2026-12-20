@@ -17,12 +17,17 @@ let handler _socket request body =
       ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"])
       ~body:Page.registration ()
   | `POST, "/" ->
-      let fields = decode_form (Eio.Buf_read.(parse_exn take_all) body ~max_size:65536) in
+      (try
+      let fields = decode_form (Eio.Buf_read.take_all (Eio.Buf_read.of_flow body ~max_size:65536)) in
       let valid = Validation.username (field "username" fields)
         && Validation.password (field "password" fields) in
       if valid then Cohttp_eio.Server.respond_string ~status:`Not_implemented ~body:"Not implemented" ()
       else Cohttp_eio.Server.respond_string ~status:`Bad_request ~body:Page.rejection
         ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"]) ()
+      with Eio.Buf_read.Buffer_limit_exceeded ->
+        Cohttp_eio.Server.respond_string ~status:`Request_entity_too_large
+          ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"])
+          ~body:Page.rejection ())
   | _ -> Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not found" ()
 
 let run socket =
