@@ -65,8 +65,34 @@ let successful_registration () = Browser_support.with_page @@ fun page ->
   Playwright.Expect.to_be_visible ~timeout:2000.
     (Playwright.Page.get_by_role page `Heading ~level:1 ~name:"Registration successful" ~exact:true)
 
+let responsive_usability () =
+  List.iter (fun (width, height, name) -> Browser_support.with_page @@ fun page ->
+    Playwright.Page.set_viewport_size page (width, height);
+    let usable = Playwright.Page.evaluate page {|() =>
+      document.documentElement.scrollWidth <= innerWidth &&
+      parseFloat(getComputedStyle(document.querySelector('input')).fontSize) >= 16 &&
+      document.querySelector('#toggle-password').getBoundingClientRect().height >= 44 &&
+      document.querySelector('#register').getBoundingClientRect().height >= 44
+    |} in
+    Alcotest.(check bool) "responsive controls without overflow" true (Playwright.Js.to_bool usable);
+    let bytes = Playwright.Page.screenshot page ~full_page:true in
+    let out = open_out_bin name in
+    Fun.protect ~finally:(fun () -> close_out out) (fun () -> output_string out bytes);
+    Playwright.Locator.fill "Alice123" (Playwright.Page.get_by_label page "Username" ~exact:true);
+    Playwright.Locator.fill "Aa1!xy" (Playwright.Page.get_by_label page "Password" ~exact:true);
+    Playwright.Locator.click (Playwright.Page.get_by_role page `Button ~name:"Show password" ~exact:true);
+    Playwright.Locator.click (Playwright.Page.get_by_role page `Button ~name:"Register" ~exact:true);
+    Playwright.Expect.to_be_visible (Playwright.Page.get_by_role page `Heading ~name:"Registration successful" ~exact:true);
+    Alcotest.(check bool) "confirmation without horizontal overflow" true
+      (Playwright.Js.to_bool (Playwright.Page.evaluate page "() => document.documentElement.scrollWidth <= innerWidth"));
+    let bytes = Playwright.Page.screenshot page ~full_page:true in
+    let out = open_out_bin ("confirmation-" ^ name) in
+    Fun.protect ~finally:(fun () -> close_out out) (fun () -> output_string out bytes)
+  ) [1280, 900, "desktop.png"; 390, 844, "mobile.png"; 320, 640, "narrow.png"; 701, 948, "wireframe-viewport.png"]
+
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "accessible initial registration form" `Quick initial_form;
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
   Alcotest.test_case "live validation and feedback" `Quick live_validation;
-  Alcotest.test_case "successful registration" `Quick successful_registration]]
+  Alcotest.test_case "successful registration" `Quick successful_registration;
+  Alcotest.test_case "responsive usability" `Quick responsive_usability]]
