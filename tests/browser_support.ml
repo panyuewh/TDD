@@ -17,7 +17,7 @@ let with_page test =
     (`Tcp (Eio.Net.Ipaddr.V4.loopback, 0)) in
   let port = match Eio.Net.listening_addr socket with `Tcp (_, port) -> port | _ -> assert false in
   Eio.Fiber.first (fun () -> Registration_app.Server.run socket) @@ fun () ->
-  Eio.Time.with_timeout env#clock 30. @@ fun () ->
+  Eio.Time.with_timeout_exn env#clock 30. @@ fun () ->
   Playwright.run ~env @@ fun pw ->
   let headless = Sys.getenv_opt "REGISTRATION_HEADED" <> Some "1" in
   let browser = Playwright.BrowserType.launch ~timeout:15000. ~channel:"chromium" ~headless (Playwright.chromium pw) in
