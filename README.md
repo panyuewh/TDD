@@ -3,6 +3,13 @@
 Build apps with Codex (or any other agent) using Test-Driven Development (TDD).
 This version uses OCaml, Eio, and cohttp-eio with HTML, CSS, and vanilla JavaScript.
 
+The registration form checks usernames and passwords in the browser and again
+on the server. A successful submission shows a confirmation. The demo does not
+store credentials or create persistent accounts.
+
+With dependencies installed, run `dune exec app` and open
+[http://127.0.0.1:5000](http://127.0.0.1:5000).
+
 ## Repository Files
 
 - `starter_files/` — the OCaml and Python starter materials.
@@ -34,12 +41,12 @@ HTTP_PROXY=socks5h://127.0.0.1:1080 dune build @pkg-install
 ./tools/setup-browser.sh
 ```
 
-Dune manages the OCaml packages. The setup script installs the matching Playwright
-driver and Chromium through the local SOCKS proxy at `127.0.0.1:1080`, then verifies
-a headed browser session. A working display (`DISPLAY`) is required; on a server,
-use `xvfb-run -a ./tools/setup-browser.sh` for a virtual display. It also requires
-`curl`, `tar`, and `unzip`. The pinned binding uses Playwright driver 1.65.0 and
-Chromium 158.0.8127.18 (revision 1254); the setup script provisions those versions.
+Dune manages the OCaml packages. The setup script reuses cached copies of
+Playwright driver 1.65.0 and Chromium 158.0.8127.18 (revision 1254). It downloads
+missing files through the local SOCKS proxy using `curl`, `tar`, and `unzip`,
+then verifies a headed browser session. The setup check and complete suite
+require a display. On a server, use `xvfb-run -a ./tools/setup-browser.sh`
+and `xvfb-run -a dune runtest --force`.
 
 This checkout reuses the existing OCaml 5.5.2 installation through the local
 `tools/system-compiler` Dune pin. Its install script discovers `ocamlc` on `PATH`,
@@ -103,16 +110,16 @@ REGISTRATION_HEADED=1 dune runtest --force --display verbose
 ```
 
 Browser tests start the Eio/cohttp-eio application on an ephemeral local port and
-close the server and browser even when a test fails. Dune may discard screenshots produced inside its test sandbox. To keep screenshots,
-run the browser executable directly from the project root:
+close the server and browser even when a test fails. To keep the screenshots
+outside Dune's test sandbox, run the browser executable from the project root:
 
 ```sh
 dune exec tests/browser.exe -- --verbose
 ```
 
-This writes ignored `desktop.png`, `mobile.png`, `wireframe-viewport.png`,
-`feedback-mobile.png`, `confirmation-desktop.png`, and `confirmation-mobile.png`
-in the current directory. The prerequisite test always opens headed Chromium.
+The browser tests save `desktop.png`, `mobile.png`, `narrow.png`, and
+`wireframe-viewport.png`, plus a matching `confirmation-` image for each size
+and `feedback-mobile.png` for live field validation. Git ignores these files.
 
 To see the complete TDD development history:
 
