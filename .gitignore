@@ -40,6 +40,7 @@ pylock.*.toml
 _opam/
 .opam/
 _build/
+/_build-registration/
 *.cmi
 *.cmo
 *.cmx

@@ -3,11 +3,6 @@
  (modules browser_config)
  (libraries unix))
 
-(library
- (name registration_test_support)
- (modules browser_support)
- (libraries registration_app playwright eio_main))
-
 (executable
  (name smoke)
  (modules smoke)
@@ -18,32 +13,9 @@
  (modules prerequisite)
  (libraries browser_test_support alcotest playwright eio_main))
 
-(executable
- (name backend)
- (modules backend)
- (libraries registration_app alcotest str))
-
-(executable
- (name browser)
- (modules browser)
- (libraries browser_test_support registration_test_support alcotest playwright eio_main))
-
 (rule
- (alias runtest-prerequisite)
+ (alias runtest)
  (action
   (progn
    (run %{exe:smoke.exe} --verbose)
    (run %{exe:prerequisite.exe} --headed --verbose))))
-
-(rule
- (alias runtest-backend)
- (action (run %{exe:backend.exe} --verbose)))
-
-(rule
- (alias runtest-browser)
- (deps (alias runtest-prerequisite))
- (action (run %{exe:browser.exe} --verbose)))
-
-(alias
- (name runtest)
- (deps (alias runtest-backend) (alias runtest-browser)))
