@@ -1,4 +1,4 @@
-let request fields test =
+let request_body encoded test =
   Eio_main.run @@ fun env ->
   Eio.Switch.run @@ fun sw ->
   let socket = Eio.Net.listen env#net ~sw ~backlog:128 ~reuse_addr:true
@@ -10,9 +10,11 @@ let request fields test =
   let uri = Uri.of_string (Printf.sprintf "http://127.0.0.1:%d/" port) in
   let response, body = Cohttp_eio.Client.post client ~sw
     ~headers:(Http.Header.of_list ["content-type", "application/x-www-form-urlencoded"])
-    ~body:(Cohttp_eio.Body.of_string (Uri.encoded_of_query fields)) uri in
+    ~body:(Cohttp_eio.Body.of_string encoded) uri in
   let body = Eio.Buf_read.(parse_exn take_all) body ~max_size:65536 in
   test response body
+
+let request fields = request_body (Uri.encoded_of_query fields)
 
 let valid_registration () =
   request ["username", ["Alice123"]; "password", ["Ab1!xy"]] @@ fun response body ->
@@ -32,6 +34,20 @@ let username_rules () =
     Alcotest.(check int) "ASCII username accepted" 200 (Http.Status.to_int (Http.Response.status response))
   ) ["7"; "aZ09"]
 
+let password_rules () =
+  List.iter (fun password ->
+    let fields = ["username", ["Alice123"]] @ (match password with None -> [] | Some value -> ["password", [value]]) in
+    request fields @@ fun response _ ->
+    Alcotest.(check int) "invalid password rejected" 400 (Http.Status.to_int (Http.Response.status response))
+  ) [None; Some ""; Some "Aa1!x"; Some "Aa1!😀"; Some "aa1!xx";
+    Some "AA1!XX"; Some "Aab!xx"; Some "Aa1 xx"; Some "Aa1\txx"; Some "Aa1。xx"];
+  List.iter (fun password -> request ["username", ["Alice123"]; "password", [password]] @@ fun response _ ->
+    Alcotest.(check int) "valid password accepted" 200 (Http.Status.to_int (Http.Response.status response))
+  ) ["Aa1!xy"; "Aa1!😀x"; "Aa1! x"; "Aa1,xy"];
+  request_body "username=Alice123&password=Aa1,xy" @@ fun response _ ->
+  Alcotest.(check int) "raw comma preserved" 200 (Http.Status.to_int (Http.Response.status response))
+
 let () = Alcotest.run "Registration backend" ["registration", [
   Alcotest.test_case "valid POST confirmation" `Quick valid_registration;
-  Alcotest.test_case "server username rules" `Quick username_rules]]
+  Alcotest.test_case "server username rules" `Quick username_rules;
+  Alcotest.test_case "server password rules" `Quick password_rules]]
