@@ -39,6 +39,13 @@ driver and Chromium through the local SOCKS proxy at `127.0.0.1:1080`, then veri
 a headed browser session. A working display (`DISPLAY`) is required; on a server,
 use `xvfb-run -a` for a virtual display. It also requires `curl`, `openssl`, `tar`, and `unzip`.
 
+This checkout reuses the existing OCaml 5.5.2 installation through the local
+`tools/system-compiler` Dune pin. Its install script discovers `ocamlc` on `PATH`,
+checks its version, and copies the compiler using its `share/ocaml/clone` script.
+It never downloads or recompiles OCaml. For another compatible installation,
+update the pin's compiler version in `dune-project` and the matching version check
+in `tools/system-compiler/reuse.sh`; that installation must provide the clone script.
+
 ### 2. Initialize Git
 
 For a new project:

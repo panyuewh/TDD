@@ -1,0 +1,11 @@
+(executable
+ (name prerequisite)
+ (modules prerequisite)
+ (libraries alcotest playwright eio_main unix))
+(rule
+ (alias runtest)
+ (action (run %{exe:prerequisite.exe} --verbose)))
+(library
+ (name browser_support)
+ (modules browser_support)
+ (libraries registration_app playwright eio_main unix))

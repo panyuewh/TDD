@@ -2,6 +2,11 @@
 (name registration)
 (generate_opam_files false)
 
+; Reuse the installed compiler without downloading or rebuilding OCaml.
+(pin
+ (url "tools/system-compiler")
+ (package (name ocaml-compiler) (version 5.5.2)))
+
 ; The registry's playwright 0.1.1 is unavailable, so use this fixed source revision.
 (pin
  (url "git+https://github.com/dmytro-melno/ocaml-playwright.git#53ae1dcf4ea16e6f3980e8cab7baa9056612f662")
