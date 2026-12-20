@@ -26,3 +26,9 @@ li::marker { color: #7190bd; }
 #register:hover:not(:disabled) { background: #1c46a4; }
 #register:disabled { color: #526b95; background: #e2eaf9; cursor: not-allowed; }
 @media (max-width: 480px) { body { padding: 24px 16px; } main { padding: 28px 24px; border-radius: 20px; } h1 { font-size: 28px; } }
+.confirmation { text-align: center; }
+.confirmation h1 { margin-bottom: 12px; }
+.confirmation p { font-size: 16px; margin: 0; }
+.success-mark { width: 56px; height: 56px; display: grid; place-items: center;
+  border-radius: 50%; margin: 0 auto 24px; background: #e4f4ee; color: #267655; }
+.success-mark svg { width: 28px; height: 28px; }
