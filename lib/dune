@@ -1,0 +1,3 @@
+(library
+ (name registration_app)
+ (libraries cohttp-eio eio_main uri))

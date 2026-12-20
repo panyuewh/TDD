@@ -1,0 +1,7 @@
+(executable
+ (name prerequisite)
+ (modules prerequisite)
+ (libraries alcotest playwright eio_main unix))
+(rule
+ (alias runtest)
+ (action (run %{exe:prerequisite.exe} --verbose)))
