@@ -37,6 +37,48 @@ let password_tests =
              Alcotest.(check bool) name expected
                (Registration_app.Validation.valid_password password)))
 
+let registration_http_tests =
+  [ "missing username", [ "password", "Aa1!bc" ], 400;
+    "empty username", [ "username", ""; "password", "Aa1!bc" ], 400;
+    "invalid username", [ "username", "Alice_123"; "password", "Aa1!bc" ], 400;
+    "missing password", [ "username", "Alice123" ], 400;
+    "empty password", [ "username", "Alice123"; "password", "" ], 400;
+    "short password", [ "username", "Alice123"; "password", "Aa1!b" ], 400;
+    "invalid password", [ "username", "Alice123"; "password", "aa1!bc" ], 400;
+    "missing lowercase", [ "username", "Alice123"; "password", "AA1!BC" ], 400;
+    "missing digit", [ "username", "Alice123"; "password", "AaB!bc" ], 400;
+    "whitespace is not punctuation", [ "username", "Alice123"; "password", "Aa1 bc" ], 400;
+    "valid percent-encoded punctuation", [ "username", "Alice123"; "password", "Aa1@bc" ], 200 ]
+  |> List.map (fun (name, fields, expected_status) ->
+         Alcotest.test_case name `Quick (fun () ->
+             Eio_main.run @@ fun env ->
+             Eio.Switch.run @@ fun sw ->
+             let socket = Registration_app.Server.listen ~sw ~net:env#net ~port:0 in
+             let port = match Eio.Net.listening_addr socket with
+               | `Tcp (_, port) -> port | `Unix _ -> assert false in
+             Eio.Fiber.first
+               (fun () -> Registration_app.Server.serve socket)
+               (fun () ->
+                 let client = Cohttp_eio.Client.make ~https:None env#net in
+                 let body = Uri.encoded_of_query
+                     (List.map (fun (key, value) -> key, [ value ]) fields) in
+                 let response, body = Cohttp_eio.Client.post client ~sw
+                     ~headers:(Http.Header.of_list [ "content-type", "application/x-www-form-urlencoded" ])
+                     ~body:(Cohttp_eio.Body.of_string body)
+                     (Uri.of_string (Printf.sprintf "http://127.0.0.1:%d/register" port)) in
+                 let text = Eio.Flow.read_all body in
+                 Alcotest.(check int) "HTTP status" expected_status
+                   (Http.Status.to_int (Http.Response.status response));
+                 let contains needle =
+                   let re = Str.regexp_string needle in
+                   try ignore (Str.search_forward re text 0); true with Not_found -> false in
+                 Alcotest.(check bool) "helpful result" true
+                   (contains (if expected_status = 200 then "Registration successful" else "Please check your username and password"));
+                 List.iter (fun (key, value) ->
+                     if key = "password" && value <> "" then
+                       Alcotest.(check bool) "password is not echoed" false (contains value)) fields)))
+
 let () =
   Alcotest.run "Backend"
-    [ "username", username_tests; "password", password_tests ]
+    [ "username", username_tests; "password", password_tests;
+      "registration HTTP", registration_http_tests ]

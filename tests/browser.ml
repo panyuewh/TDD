@@ -109,6 +109,14 @@ let register_validation () =
     (fun valid -> Locator.fill valid username; Expect.to_be_enabled register)
     [ "AZaz"; "012345" ]
 
+let successful_registration () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page (url ^ "/"));
+  Locator.fill "Alice123" (Page.get_by_label ~exact:true page "Username");
+  Locator.fill "Aa1@bc" (Page.get_by_label ~exact:true page "Password");
+  Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful")
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
@@ -116,4 +124,5 @@ let () =
       [ Alcotest.test_case "initial form" `Quick initial_form;
         Alcotest.test_case "associated field guidance" `Quick field_guidance;
         Alcotest.test_case "password visibility" `Quick password_visibility;
-        Alcotest.test_case "registration validation" `Quick register_validation ] ]
+        Alcotest.test_case "registration validation" `Quick register_validation;
+        Alcotest.test_case "successful registration" `Quick successful_registration ] ]
