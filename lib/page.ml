@@ -30,3 +30,5 @@ toggle.addEventListener('click', () => {
 });
 </script>
 </body></html>|}
+
+let confirmation = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Registration successful</title></head><body><main><h1>Registration successful</h1><p>Your registration is complete.</p></main></body></html>"
