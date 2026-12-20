@@ -16,12 +16,12 @@ let initial_form () =
 
 let field_guidance () =
   Browser_support.with_page @@ fun page ->
-  let hint = "Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces." in
+  let hint = "ASCII letters (A–Z, a–z) and digits (0–9) only. No spaces." in
   Playwright.Expect.to_be_visible ~timeout:2000. (Playwright.Page.get_by_text page hint ~exact:true);
   Playwright.Expect.to_have_accessible_description hint (Playwright.Page.get_by_label page "Username" ~exact:true);
-  let requirements = ["At least 6 characters"; "One uppercase ASCII letter (A–Z)";
-    "One lowercase ASCII letter (a–z)"; "One digit (0–9)";
-    "One ASCII punctuation character, such as !, @ or # (whitespace does not count)"] in
+  let requirements = ["At least 6 characters"; "One uppercase letter (A–Z)";
+    "One lowercase letter (a–z)"; "One digit (0–9)";
+    "One ASCII punctuation mark, e.g. !, @ or # (no whitespace)"] in
   List.iter (fun requirement -> Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page requirement ~exact:true)) requirements;
   Playwright.Expect.to_have_accessible_description (String.concat " " requirements)
     (Playwright.Page.get_by_label page "Password" ~exact:true)

@@ -22,9 +22,10 @@ li.met { color: #267655; }
   color: #52627a; background: transparent; border: 0; border-radius: 10px; cursor: pointer; }
 #toggle-password:hover { color: #2859c5; background: #edf3ff; }
 svg { width: 22px; height: 22px; display: block; }
-ul { padding-left: 19px; margin: 14px 0 28px; }
-li { margin: 5px 0; padding-left: 2px; }
-li::marker { color: #7190bd; }
+ul { list-style: none; padding-left: 0; margin: 14px 0 28px; }
+li { display: flex; margin: 5px 0; }
+.requirement-mark { flex: 0 0 20px; color: #267655; }
+.requirement-mark:empty::before { content: '•'; color: #7190bd; }
 #register { display: block; width: 100%; height: 52px; border: 0; border-radius: 10px;
   font: inherit; font-weight: 650; color: #fff; background: #2859c5; cursor: pointer; }
 #register:hover:not(:disabled) { background: #1c46a4; }

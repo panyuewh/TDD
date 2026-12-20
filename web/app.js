@@ -13,6 +13,7 @@ requirements.forEach(item => {
   const label = document.createElement('span');
   label.textContent = item.textContent;
   const mark = document.createElement('span');
+  mark.className = 'requirement-mark';
   mark.setAttribute('aria-hidden', 'true');
   item.replaceChildren(mark, label);
 });

@@ -3,7 +3,7 @@
 <form method="post" action="/">
   <label for="username">Username</label>
   <input id="username" name="username" type="text" required aria-describedby="username-hint">
-  <p id="username-hint">Only ASCII letters (A–Z, a–z) and digits (0–9). No spaces.</p>
+  <p id="username-hint">ASCII letters (A–Z, a–z) and digits (0–9) only. No spaces.</p>
   <p id="username-feedback" role="status" hidden></p>
   <label for="password">Password</label>
   <div class="password-row">
@@ -12,10 +12,10 @@
   </div>
   <ul id="password-requirements">
     <li>At least 6 characters</li>
-    <li>One uppercase ASCII letter (A–Z)</li>
-    <li>One lowercase ASCII letter (a–z)</li>
+    <li>One uppercase letter (A–Z)</li>
+    <li>One lowercase letter (a–z)</li>
     <li>One digit (0–9)</li>
-    <li>One ASCII punctuation character, such as !, @ or # (whitespace does not count)</li>
+    <li>One ASCII punctuation mark, e.g. !, @ or # (no whitespace)</li>
   </ul>
   <p id="password-feedback" role="status" aria-label="Password requirements" hidden></p>
   <button id="register" type="submit" disabled>Register</button>
