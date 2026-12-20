@@ -1,0 +1,15 @@
+(library
+ (name browser_test_support)
+ (modules browser_config)
+ (libraries unix))
+(executable
+ (name smoke)
+ (modules smoke)
+ (libraries alcotest))
+(executable
+ (name prerequisite)
+ (modules prerequisite)
+ (libraries browser_test_support alcotest playwright eio_main))
+(rule
+ (alias runtest)
+ (action (progn (run %{exe:smoke.exe} --verbose) (run %{exe:prerequisite.exe} --headed --verbose))))

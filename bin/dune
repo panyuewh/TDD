@@ -1,0 +1,1 @@
+(executable (name main) (public_name app) (libraries registration_app eio_main))
