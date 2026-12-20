@@ -160,6 +160,47 @@ let responsive_layout width height filename () =
       && document.documentElement.scrollWidth <= innerWidth;
   }|}
 
+let validation_feedback () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page (url ^ "/"));
+  let username = Page.get_by_label ~exact:true page "Username" in
+  let password = Page.get_by_label ~exact:true page "Password" in
+  let rules = Page.locator page "#password-guidance li" in
+  for index = 0 to 4 do
+    let rule = Locator.nth index rules in
+    Alcotest.(check (option string)) "initial rule is neutral" None
+      (Locator.get_attribute "aria-label" rule)
+  done;
+  Locator.fill "Alice_123" username;
+  let error = Page.get_by_text ~exact:true page
+      "Username is invalid. Use ASCII letters and digits only." in
+  Expect.to_be_visible error;
+  Alcotest.(check (option string)) "accessible invalid username" (Some "true")
+    (Locator.get_attribute "aria-invalid" username);
+  Locator.fill "Alice123" username;
+  Expect.to_be_hidden error;
+  Alcotest.(check (option string)) "username becomes valid" (Some "false")
+    (Locator.get_attribute "aria-invalid" username);
+  let check_rules states =
+    List.iteri (fun index met ->
+        let rule = Locator.nth index rules in
+        let label = Locator.get_attribute "aria-label" rule |> Option.value ~default:"" in
+        let prefix = if met then "Met: " else "Not met: " in
+        Alcotest.(check bool) "accessible rule state" true (String.starts_with ~prefix label);
+        Expect.to_contain_text (if met then "✓" else "○") rule) states
+  in
+  Locator.fill "a" password;
+  check_rules [ false; false; true; false; false ];
+  Locator.fill "Aa1!bc" password;
+  check_rules [ true; true; true; true; true ];
+  Locator.fill "aa1 bc" password;
+  check_rules [ true; false; true; true; false ];
+  Locator.fill "" password;
+  for index = 0 to 4 do
+    Alcotest.(check (option string)) "cleared rule is neutral" None
+      (Locator.get_attribute "aria-label" (Locator.nth index rules))
+  done
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
@@ -170,4 +211,5 @@ let () =
         Alcotest.test_case "registration validation" `Quick register_validation;
         Alcotest.test_case "successful registration" `Quick successful_registration;
         Alcotest.test_case "desktop layout" `Quick (responsive_layout 1280 900 "desktop.png");
-        Alcotest.test_case "mobile layout" `Quick (responsive_layout 360 800 "mobile.png") ] ]
+        Alcotest.test_case "mobile layout" `Quick (responsive_layout 360 800 "mobile.png");
+        Alcotest.test_case "live validation feedback" `Quick validation_feedback ] ]
