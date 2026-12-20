@@ -18,5 +18,9 @@ input:focus { border-color: #447fad; box-shadow: 0 0 0 3px #447fad15; }
 .register { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 49px; margin-top: 27px; padding: 12px 20px; border: 0; border-radius: 9px; background: #3678ad; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .register:disabled { background: #dce8f0; color: #8aa4b8; cursor: default; }
 button:focus-visible { outline: 3px solid #447fad; outline-offset: 3px; }
+#password { padding-right: 52px; }
+.toggle { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #688192; cursor: pointer; border-radius: 7px; }
+.toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+[hidden] { display: none !important; }
 @media (max-width: 520px) { body { padding: 24px 16px; } .card { padding: 28px 24px; border-radius: 20px; } h1 { font-size: 28px; } }
 @media (max-height: 740px) { body { padding-top: 18px; padding-bottom: 18px; } .card { padding-top: 24px; padding-bottom: 26px; } .landscape { width: 180px; height: 73px; margin-bottom: 17px; } h1 { margin-bottom: 24px; } .field + .field { margin-top: 19px; } }

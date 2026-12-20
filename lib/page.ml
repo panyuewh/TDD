@@ -1,2 +1,4 @@
 let registration =
-  Str.global_replace (Str.regexp_string "{{style}}") Assets.style Assets.registration
+  Assets.registration
+  |> Str.global_substitute (Str.regexp_string "{{style}}") (fun _ -> Assets.style)
+  |> Str.global_substitute (Str.regexp_string "{{script}}") (fun _ -> Assets.script)

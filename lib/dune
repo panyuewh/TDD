@@ -3,7 +3,7 @@
  (libraries cohttp-eio eio_main uri str))
 (rule
  (targets assets.ml)
- (deps ../web/registration.html ../web/style.css)
+ (deps ../web/registration.html ../web/style.css ../web/app.js)
  (action
   (with-stdout-to assets.ml
    (progn
@@ -11,4 +11,6 @@
     (cat ../web/registration.html)
     (echo "|html}\nlet style = {css|")
     (cat ../web/style.css)
-    (echo "|css}")))))
+    (echo "|css}\nlet script = {js|")
+    (cat ../web/app.js)
+    (echo "|js}")))))
