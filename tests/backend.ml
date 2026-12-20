@@ -21,5 +21,17 @@ let valid_registration () =
   Alcotest.(check bool) "confirmation text" true (try ignore (Str.search_forward (Str.regexp_string "Registration successful") body 0); true with Not_found -> false);
   Alcotest.(check bool) "no submitted password" false (try ignore (Str.search_forward (Str.regexp_string "Ab1!xy") body 0); true with Not_found -> false)
 
+let username_rules () =
+  List.iter (fun username ->
+    let fields = ["password", ["Ab1!xy"]] @ (match username with None -> [] | Some value -> ["username", [value]]) in
+    request fields @@ fun response body ->
+    Alcotest.(check int) "invalid username rejected" 400 (Http.Status.to_int (Http.Response.status response));
+    Alcotest.(check bool) "no success on rejection" false (try ignore (Str.search_forward (Str.regexp_string "Registration successful") body 0); true with Not_found -> false)
+  ) [Some "Alice Smith"; Some "Alice!"; Some "éclair"; Some ""; None];
+  List.iter (fun username -> request ["username", [username]; "password", ["Ab1!xy"]] @@ fun response _ ->
+    Alcotest.(check int) "ASCII username accepted" 200 (Http.Status.to_int (Http.Response.status response))
+  ) ["7"; "aZ09"]
+
 let () = Alcotest.run "Registration backend" ["registration", [
-  Alcotest.test_case "valid POST confirmation" `Quick valid_registration]]
+  Alcotest.test_case "valid POST confirmation" `Quick valid_registration;
+  Alcotest.test_case "server username rules" `Quick username_rules]]
