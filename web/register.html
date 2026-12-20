@@ -5,9 +5,17 @@
 <h1>Create Account</h1>
 <form method="post" action="/register">
 <label for="username">Username</label>
-<input id="username" name="username" type="text" required>
+<input id="username" name="username" type="text" required aria-describedby="username-help">
+<p id="username-help">Only ASCII letters (A–Z, a–z) and digits (0–9).</p>
 <label for="password">Password</label>
-<input id="password" name="password" type="password" required>
+<input id="password" name="password" type="password" required aria-describedby="password-help">
+<ul id="password-help">
+<li>At least 6 characters</li>
+<li>One uppercase ASCII letter (A–Z)</li>
+<li>One lowercase ASCII letter (a–z)</li>
+<li>One digit (0–9)</li>
+<li>One ASCII punctuation character (for example !, @, #)</li>
+</ul>
 <button type="submit" disabled>Register</button>
 </form>
 </main></body>
