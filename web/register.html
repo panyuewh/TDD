@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account</title><script src="/register.js" defer></script></head>
 <body><main>
 <h1>Create Account</h1>
 <form method="post" action="/register">
@@ -9,6 +9,7 @@
 <p id="username-help">Only ASCII letters (A–Z, a–z) and digits (0–9).</p>
 <label for="password">Password</label>
 <input id="password" name="password" type="password" required aria-describedby="password-help">
+<button id="password-toggle" type="button" aria-controls="password">Show password</button>
 <ul id="password-help">
 <li>At least 6 characters</li>
 <li>One uppercase ASCII letter (A–Z)</li>
