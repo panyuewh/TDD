@@ -5,17 +5,18 @@
 <h1>Create Account</h1>
 <form method="post" action="/register">
 <label for="username">Username</label>
-<input id="username" name="username" type="text" required aria-describedby="username-help">
+<input id="username" name="username" type="text" required aria-describedby="username-help" aria-errormessage="username-feedback">
 <p id="username-help">Only ASCII letters (A–Z, a–z) and digits (0–9).</p>
+<p id="username-feedback" aria-live="polite"></p>
 <label for="password">Password</label>
 <input id="password" name="password" type="password" required aria-describedby="password-help">
 <button id="password-toggle" type="button" aria-controls="password">Show password</button>
 <ul id="password-help">
-<li>At least 6 characters</li>
-<li>One uppercase ASCII letter (A–Z)</li>
-<li>One lowercase ASCII letter (a–z)</li>
-<li>One digit (0–9)</li>
-<li>One ASCII punctuation character (for example !, @, #)</li>
+<li id="rule-length"><span class="rule-state" aria-hidden="true">○</span> <span>At least 6 characters</span></li>
+<li id="rule-upper"><span class="rule-state" aria-hidden="true">○</span> <span>One uppercase ASCII letter (A–Z)</span></li>
+<li id="rule-lower"><span class="rule-state" aria-hidden="true">○</span> <span>One lowercase ASCII letter (a–z)</span></li>
+<li id="rule-digit"><span class="rule-state" aria-hidden="true">○</span> <span>One digit (0–9)</span></li>
+<li id="rule-symbol"><span class="rule-state" aria-hidden="true">○</span> <span>One ASCII punctuation character (for example !, @, #)</span></li>
 </ul>
 <button type="submit" disabled>Register</button>
 </form>
