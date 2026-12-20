@@ -21,7 +21,7 @@ let field_guidance () =
   Playwright.Expect.to_have_accessible_description hint (Playwright.Page.get_by_label page "Username" ~exact:true);
   let requirements = ["At least 6 characters"; "One uppercase letter (A–Z)";
     "One lowercase letter (a–z)"; "One digit (0–9)";
-    "One ASCII punctuation mark, e.g. !, @ or # (no whitespace)"] in
+    "One ASCII punctuation mark (!, @, #); whitespace doesn't count"] in
   List.iter (fun requirement -> Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page requirement ~exact:true)) requirements;
   Playwright.Expect.to_have_accessible_description (String.concat " " requirements)
     (Playwright.Page.get_by_label page "Password" ~exact:true)
