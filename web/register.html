@@ -12,7 +12,7 @@
     <form method="post" action="/register">
       <label for="username">Username</label>
       <input id="username" name="username" type="text" required aria-describedby="username-guidance">
-      <p id="username-guidance">Required. ASCII letters and digits only.</p>
+      <p id="username-guidance"><span id="username-hint">Required. ASCII letters and digits only.</span><span id="username-error" hidden>Username is invalid. Use ASCII letters and digits only.</span></p>
       <label for="password">Password</label>
       <div class="password-field">
         <input id="password" name="password" type="password" required aria-describedby="password-guidance">

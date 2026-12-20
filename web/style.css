@@ -44,7 +44,8 @@ input {
   transition: border-color 150ms, box-shadow 150ms;
 }
 input:focus { outline: none; border-color: #3478df; box-shadow: 0 0 0 3px #3478df1c; }
-#username-guidance { margin: 9px 0 24px; font-size: 14px; color: #526780; }
+#username-guidance { margin: 9px 0 24px; min-height: 42px; font-size: 14px; color: #526780; }
+#username-error { color: #a0393c; }
 .password-field { position: relative; }
 #password { padding-right: 56px; }
 #password-visibility {
@@ -73,6 +74,10 @@ input:focus { outline: none; border-color: #3478df; box-shadow: 0 0 0 3px #3478d
 #password-guidance li { position: relative; padding-left: 19px; margin: 7px 0; }
 .ascii-range { white-space: nowrap; }
 #password-guidance li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #8aa6ca; }
+#password-guidance li[data-state]::before { display: none; }
+.rule-marker { position: absolute; left: 0; top: 0; width: 14px; text-align: center; }
+#password-guidance li[data-state="met"] .rule-marker { color: #237450; font-weight: 700; }
+#password-guidance li[data-state="unmet"] .rule-marker { color: #607895; }
 button[type="submit"] {
   width: 100%;
   min-height: 50px;
