@@ -18,7 +18,9 @@ let handler _socket request body =
       else if not (Validation.valid_password (field fields "password")) then
         Cohttp_eio.Server.respond_string ~status:`Bad_request
           ~body:"Password must have at least 6 characters, uppercase and lowercase letters, a digit, and ASCII punctuation." ()
-      else Cohttp_eio.Server.respond_string ~status:`Not_found ~body:"Not implemented" ()
+      else Cohttp_eio.Server.respond_string ~status:`OK
+        ~headers:(Http.Header.of_list ["content-type", "text/html; charset=utf-8"])
+        ~body:{|<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registration successful</title><link rel="stylesheet" href="/style.css"></head><body><main class="card"><h1>Registration successful</h1><p>Your registration has been accepted.</p><a href="/">Back to registration</a></main></body></html>|} ()
   | `GET, "/register.js" ->
       Cohttp_eio.Server.respond_string ~status:`OK
         ~headers:(Http.Header.of_list ["content-type", "text/javascript; charset=utf-8"])
