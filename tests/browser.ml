@@ -44,9 +44,33 @@ let field_guidance () =
   Alcotest.(check bool) "fields have their own guidance" true
     (username_id <> password_id)
 
+let password_visibility () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  ignore (Page.goto page (url ^ "/"));
+  let password = Page.get_by_label ~exact:true page "Password" in
+  Locator.fill "Secret1!" password;
+  Alcotest.(check (option string)) "initially masked" (Some "password")
+    (Locator.get_attribute "type" password);
+  let show = Page.get_by_role page `Button ~name:"Show password" ~exact:true in
+  Expect.to_be_visible show;
+  Alcotest.(check (option string)) "toggle is not submit" (Some "button")
+    (Locator.get_attribute "type" show);
+  Locator.click show;
+  Alcotest.(check (option string)) "password revealed" (Some "text")
+    (Locator.get_attribute "type" password);
+  Expect.to_have_value "Secret1!" password;
+  let hide = Page.get_by_role page `Button ~name:"Hide password" ~exact:true in
+  Expect.to_be_visible hide;
+  Locator.press "Enter" hide;
+  Alcotest.(check (option string)) "password masked again" (Some "password")
+    (Locator.get_attribute "type" password);
+  Expect.to_have_value "Secret1!" password;
+  Expect.to_be_visible (Page.get_by_role page `Button ~name:"Show password" ~exact:true)
+
 let () =
   let _, argv = Browser_test_support.Browser_config.current () in
   Alcotest.run ~argv "Browser"
     [ "registration",
       [ Alcotest.test_case "initial form" `Quick initial_form;
-        Alcotest.test_case "associated field guidance" `Quick field_guidance ] ]
+        Alcotest.test_case "associated field guidance" `Quick field_guidance;
+        Alcotest.test_case "password visibility" `Quick password_visibility ] ]
