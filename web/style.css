@@ -12,6 +12,10 @@ input:focus { border-color: #2859c5; }
 input:focus-visible, button:focus-visible { outline: 3px solid #aac6ff; outline-offset: 3px; }
 p, li { color: #52627a; font-size: 13px; }
 #username-hint { margin: 8px 0 28px; }
+#username-feedback { margin: -16px 0 24px; font-weight: 600; }
+#password-feedback { margin: -16px 0 24px; font-weight: 600; }
+input[aria-invalid="true"] { border-color: #ad3849; }
+li.met { color: #267655; }
 .password-row { position: relative; }
 #password { padding-right: 56px; }
 #toggle-password { position: absolute; top: 0; right: 0; width: 52px; height: 52px; padding: 14px;
