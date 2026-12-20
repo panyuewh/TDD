@@ -24,9 +24,9 @@ let field_guidance () =
   Expect.to_have_text "Only ASCII letters (A–Z, a–z) and digits (0–9)." (Page.locator page "#username-help");
   Expect.to_have_attribute "aria-describedby" ~value:"password-help" (Page.get_by_label page ~exact:true "Password");
   List.iter (fun text -> Expect.to_be_visible (Page.get_by_text page text))
-    ["At least 6 characters"; "One uppercase ASCII letter (A–Z)";
-     "One lowercase ASCII letter (a–z)"; "One digit (0–9)";
-     "One ASCII punctuation character (for example !, @, #)"]
+    ["At least 6 characters"; "One uppercase letter (A–Z)";
+     "One lowercase letter (a–z)"; "One digit (0–9)";
+     "One symbol (e.g. !, @, #)"]
 let password_visibility () =
   Registration_test_support.Browser_support.with_page @@ fun page url ->
   ignore (Page.goto page url);
@@ -89,6 +89,10 @@ let live_feedback () =
   Locator.fill "Abcd1" password;
   Expect.to_have_attribute "data-met" ~value:"false" (Page.locator page "#rule-symbol");
   Expect.to_have_attribute "aria-invalid" ~value:"true" password
+let save_screenshot page filename =
+  let bytes = Page.screenshot ~full_page:true page in
+  let output = open_out_bin filename in
+  Fun.protect ~finally:(fun () -> close_out output) (fun () -> output_string output bytes)
 let responsive_layout () =
   Registration_test_support.Browser_support.with_page @@ fun page url ->
   List.iter (fun (width, height) ->
@@ -105,10 +109,12 @@ let responsive_layout () =
     Alcotest.(check bool) "full width fields" true (username.width >= card.width -. 80.);
     Alcotest.(check bool) "no horizontal overflow" true
       (Page.evaluate page "() => document.documentElement.scrollWidth <= innerWidth" |> Js.to_bool);
+    save_screenshot page (if width = 320 then "mobile.png" else "desktop.png");
     Locator.fill "User42" (Page.get_by_label page "Username");
     Locator.fill "Abcd1!" (Page.get_by_label page ~exact:true "Password");
     Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
     Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+    save_screenshot page (if width = 320 then "confirmation-mobile.png" else "confirmation-desktop.png");
     Alcotest.(check bool) "confirmation no overflow" true
       (Page.evaluate page "() => document.documentElement.scrollWidth <= innerWidth" |> Js.to_bool))
     [1280, 900; 320, 800]

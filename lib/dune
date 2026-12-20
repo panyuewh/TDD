@@ -17,3 +17,11 @@
     (echo "let registration = {registration_js|")
     (cat ../web/register.js)
     (echo "|registration_js}")))))
+(rule
+ (targets style.ml)
+ (deps ../web/style.css)
+ (action (with-stdout-to %{targets} (progn (echo "let registration = {style|") (cat ../web/style.css) (echo "|style}")))))
+(rule
+ (targets confirmation.ml)
+ (deps ../web/confirmation.html)
+ (action (with-stdout-to %{targets} (progn (echo "let registration = {confirmation|") (cat ../web/confirmation.html) (echo "|confirmation}")))))

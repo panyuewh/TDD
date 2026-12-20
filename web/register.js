@@ -3,7 +3,7 @@ const toggle = document.getElementById('password-toggle');
 toggle.addEventListener('click', () => {
   const show = password.type === 'password';
   password.type = show ? 'text' : 'password';
-  toggle.textContent = show ? 'Hide password' : 'Show password';
+  toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 });
 const username = document.getElementById('username');
 const register = document.querySelector('button[type="submit"]');
