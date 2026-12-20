@@ -56,4 +56,7 @@ let () = Alcotest.run "Registration backend" ["validation", [
   Alcotest.test_case "malformed UTF-8 rejected" `Quick (fun () ->
     List.iter (fun value -> Alcotest.(check bool) "invalid UTF-8" false
       (Registration_app.Validation.password value)) ["Aa1!x\255"; "Aa1!x\192\175"])];
-  "http", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejected_submissions]]
+  "http", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejected_submissions;
+    Alcotest.test_case "oversized forms return response" `Quick (fun () ->
+      request_body ("username=" ^ String.make 70000 'a') @@ fun response _ ->
+      Alcotest.(check int) "oversized POST rejected" 413 (Http.Status.to_int (Http.Response.status response)))]]
