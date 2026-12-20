@@ -24,7 +24,8 @@ username.addEventListener('input', () => {
   username.setAttribute('aria-invalid', String(!valid));
   username.setAttribute('aria-describedby', 'username-hint username-feedback');
   usernameFeedback.hidden = false;
-  usernameFeedback.textContent = valid ? 'Username is valid.' : 'Use only ASCII letters and digits.';
+  usernameFeedback.textContent = valid ? 'Username is valid.'
+    : username.value === '' ? 'Username is required.' : 'Use only ASCII letters and digits.';
   update();
 });
 password.addEventListener('input', () => {
