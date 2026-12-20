@@ -89,6 +89,29 @@ let live_feedback () =
   Locator.fill "Abcd1" password;
   Expect.to_have_attribute "data-met" ~value:"false" (Page.locator page "#rule-symbol");
   Expect.to_have_attribute "aria-invalid" ~value:"true" password
+let responsive_layout () =
+  Registration_test_support.Browser_support.with_page @@ fun page url ->
+  List.iter (fun (width, height) ->
+    Page.set_viewport_size page (width, height);
+    ignore (Page.goto page url);
+    let box selector = Option.get (Locator.bounding_box (Page.locator page selector)) in
+    let card = box "main" and username = box "#username" and password = box "#password"
+    and toggle = box "#password-toggle" and submit = box "button[type=submit]" in
+    Alcotest.(check bool) "bounded centered card" true
+      (card.width <= 560. && abs_float (card.x +. card.width /. 2. -. float width /. 2.) < 2.);
+    List.iter (fun rect -> Alcotest.(check bool) "comfortable control" true (rect.height >= 44.)) [username; password; toggle; submit];
+    Alcotest.(check bool) "stacked fields" true (password.y > username.y +. username.height);
+    Alcotest.(check bool) "toggle inside password row" true (toggle.x > password.x && abs_float(toggle.y -. password.y) < 3.);
+    Alcotest.(check bool) "full width fields" true (username.width >= card.width -. 80.);
+    Alcotest.(check bool) "no horizontal overflow" true
+      (Page.evaluate page "() => document.documentElement.scrollWidth <= innerWidth" |> Js.to_bool);
+    Locator.fill "User42" (Page.get_by_label page "Username");
+    Locator.fill "Abcd1!" (Page.get_by_label page ~exact:true "Password");
+    Locator.click (Page.get_by_role page `Button ~name:"Register" ~exact:true);
+    Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+    Alcotest.(check bool) "confirmation no overflow" true
+      (Page.evaluate page "() => document.documentElement.scrollWidth <= innerWidth" |> Js.to_bool))
+    [1280, 900; 320, 800]
 let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "Create Account heading" `Quick registration_page;
   Alcotest.test_case "initial accessible registration form" `Quick initial_form;
@@ -96,4 +119,5 @@ let () = Alcotest.run "Registration browser" ["page", [
   Alcotest.test_case "password visibility preserves value" `Quick password_visibility;
   Alcotest.test_case "Register availability follows both fields" `Quick register_availability;
   Alcotest.test_case "valid registration confirmation" `Quick register_success;
-  Alcotest.test_case "live field feedback" `Quick live_feedback]]
+  Alcotest.test_case "live field feedback" `Quick live_feedback;
+  Alcotest.test_case "responsive form and confirmation" `Quick responsive_layout]]
