@@ -21,4 +21,7 @@ let password_rules () =
 
 let () = Alcotest.run "Registration backend" ["validation", [
   Alcotest.test_case "required ASCII username" `Quick username_rules;
-  Alcotest.test_case "password requirements and scalar length" `Quick password_rules]]
+  Alcotest.test_case "password requirements and scalar length" `Quick password_rules;
+  Alcotest.test_case "malformed UTF-8 rejected" `Quick (fun () ->
+    List.iter (fun value -> Alcotest.(check bool) "invalid UTF-8" false
+      (Registration_app.Validation.password value)) ["Aa1!x\255"; "Aa1!x\192\175"])]]
