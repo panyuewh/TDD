@@ -114,6 +114,10 @@ let live_feedback () =
   Playwright.Locator.fill "Alice123" username;
   Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "Username is valid." ~exact:true);
   Playwright.Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Playwright.Locator.fill "" username;
+  Playwright.Expect.to_be_visible ~timeout:2000. (Playwright.Page.get_by_text page "Username is required." ~exact:true);
+  Playwright.Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Playwright.Locator.fill "Alice123" username;
   Playwright.Locator.fill "Aa1" password;
   Playwright.Expect.to_be_visible (Playwright.Page.get_by_role page `Status ~name:"Password requirements" ~exact:true);
   Playwright.Expect.to_be_visible (Playwright.Page.get_by_text page "3 of 5 requirements met." ~exact:true);
