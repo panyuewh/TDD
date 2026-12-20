@@ -21,7 +21,7 @@ let field_guidance () =
   Registration_test_support.Browser_support.with_page @@ fun page url ->
   ignore (Page.goto page url);
   Expect.to_have_attribute "aria-describedby" ~value:"username-help" (Page.get_by_label page "Username");
-  Expect.to_have_text "Only ASCII letters (A–Z, a–z) and digits (0–9)." (Page.locator page "#username-help");
+  Expect.to_have_text "Use only A–Z, a–z and 0–9." (Page.locator page "#username-help");
   Expect.to_have_attribute "aria-describedby" ~value:"password-help" (Page.get_by_label page ~exact:true "Password");
   List.iter (fun text -> Expect.to_be_visible (Page.get_by_text page text))
     ["At least 6 characters"; "One uppercase letter (A–Z)";

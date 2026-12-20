@@ -4,6 +4,7 @@ toggle.addEventListener('click', () => {
   const show = password.type === 'password';
   password.type = show ? 'text' : 'password';
   toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  toggle.setAttribute('aria-pressed', String(show));
 });
 const username = document.getElementById('username');
 const register = document.querySelector('button[type="submit"]');
