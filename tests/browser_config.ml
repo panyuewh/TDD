@@ -12,8 +12,11 @@ let configure_runtime () =
       let parent = Filename.dirname dir in
       if parent = dir then None else find_cache parent
   in
-  if Sys.getenv_opt "XDG_CACHE_HOME" = None then
-    Option.iter (Unix.putenv "XDG_CACHE_HOME") (find_cache (Sys.getcwd ()))
+  Option.iter
+    (fun cache ->
+      Unix.putenv "XDG_CACHE_HOME" cache;
+      Unix.putenv "PLAYWRIGHT_BROWSERS_PATH" (Filename.concat cache "ms-playwright"))
+    (find_cache (Sys.getcwd ()))
 
 let current () =
   configure_runtime ();
