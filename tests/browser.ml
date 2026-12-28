@@ -44,7 +44,33 @@ let visibility () = Fixture.with_page @@ fun page url ->
   Alcotest.(check string) "value retained when hidden" "Aa1!xx" (Locator.input_value password);
   Alcotest.(check string) "no submission" (url ^ "/") (Page.url page)
 
+let eligibility () = Fixture.with_page @@ fun page _ ->
+  let username = Page.get_by_label page "Username" in
+  let password = Page.get_by_label page ~exact:true "Password" in
+  let register = Page.get_by_role page `Button ~name:"Register" in
+  Locator.fill "Aa1!xx" password;
+  Expect.to_be_disabled register;
+  Locator.fill "Alice123" username;
+  Expect.to_be_enabled register;
+  List.iter (fun value -> Locator.fill value username; Expect.to_be_disabled register)
+    [""; "Alice "; "Ali ce"; "alice_1"; "é"; "用户"];
+  Locator.fill "A1" username;
+  Expect.to_be_enabled register;
+  List.iter (fun value -> Locator.fill value password; Expect.to_be_disabled register)
+    [""; "Aa1!x"; "aa1!xx"; "AA1!XX"; "Aaa!xx"; "Aa1234"; "Aa1 xx"; "Aa1€xx"; "Aa1!😀"];
+  List.iter (fun value -> Locator.fill value password; Expect.to_be_enabled register)
+    ["Aa1!xx"; "Aa1+xx"; "Aa1,xx"; "Aa1_xx"; "Aa1~xx"; "Aa1! x"; "Aa1!😀x"];
+  Locator.fill "" password;
+  Expect.to_be_disabled register;
+  Locator.fill "Aa1!xx" password;
+  Expect.to_be_enabled register;
+  Locator.fill "" username;
+  Expect.to_be_disabled register;
+  Locator.fill "9" username;
+  Expect.to_be_enabled register
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated readable requirements" `Quick guidance;
-  Alcotest.test_case "show and hide preserves password" `Quick visibility]]
+  Alcotest.test_case "show and hide preserves password" `Quick visibility;
+  Alcotest.test_case "live eligibility and recovery" `Quick eligibility]]
