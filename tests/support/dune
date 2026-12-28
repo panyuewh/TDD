@@ -1,0 +1,2 @@
+(library (name test_support) (wrapped false)
+ (libraries registration eio_main cohttp-eio playwright unix))

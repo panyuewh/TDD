@@ -7,5 +7,11 @@
 (test
  (name backend)
  (modules backend)
- (libraries registration alcotest)
+ (libraries registration alcotest test_support)
+ (action (run %{test} --verbose)))
+
+(test
+ (name browser)
+ (modules browser)
+ (libraries alcotest playwright test_support)
  (action (run %{test} --verbose)))
