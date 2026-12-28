@@ -1,1 +1,0 @@
-(executable (name main) (public_name app) (package registration) (libraries registration eio_main))
