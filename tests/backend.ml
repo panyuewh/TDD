@@ -21,7 +21,46 @@ let page () = Fixture.with_server @@ fun env sw url ->
   Alcotest.(check bool) "form served" true
     (try ignore (Str.search_forward (Str.regexp_string "Create Account") body 0); true with Not_found -> false)
 
+let contains text body =
+  try ignore (Str.search_forward (Str.regexp_string text) body 0); true with Not_found -> false
+
+let rejection () = Fixture.with_server @@ fun env sw url ->
+  let cases = [
+    "", "Username";
+    "password=Aa1!xx", "Username";
+    "username=Alice", "Password";
+    "username=&password=", "Username";
+    "username=bad+name&password=Aa1!xx", "Username";
+    "username=Alice_1&password=Aa1!xx", "Username";
+    "username=%C3%A9&password=Aa1!xx", "Username";
+    "username=Alice%0A&password=Aa1!xx", "Username";
+    "username=Alice&password=", "Password";
+    "username=Alice&password=Aa1!x", "Password";
+    "username=Alice&password=aa1!xx", "Password";
+    "username=Alice&password=AA1!XX", "Password";
+    "username=Alice&password=Aaa!xx", "Password";
+    "username=Alice&password=Aa1234", "Password";
+    "username=Alice&password=Aa1+xx", "Password";
+    "username=Alice&password=Aa1%E2%82%ACxx", "Password";
+    "username=Alice&password=Aa1!%F0%9F%98%80", "Password";
+    "username=Alice&password=Aa1!%FFxx", "Password";
+    "username=Alice&username=Bob&password=Aa1!xx", "once";
+    "username=Alice&password=Aa1!xx&password=Aa1!yy", "once";
+    "username=Alice%26password%3DAa1!xx", "Username";
+  ] in
+  List.iteri (fun index (body, problem) ->
+    let status, response = Fixture.request env sw (url ^ "/register") ~meth:`POST ~body () in
+    Alcotest.(check bool) (Printf.sprintf "case %d HTTP 400" index) true (status = `Bad_request);
+    Alcotest.(check bool) "helpful problem" true (contains problem response);
+    Alcotest.(check bool) "no confirmation" false (contains "Registration successful" response);
+    Alcotest.(check bool) "no password reflection" false (contains "Aa1!" response);
+    Alcotest.(check bool) "no username reflection" false (contains "Alice" response);
+    Alcotest.(check bool) "retry link" true (contains "href=\"/\"" response)) cases;
+  let status, _ = Fixture.request env sw url () in
+  Alcotest.(check bool) "server still available" true (status = `OK)
+
 let () = Alcotest.run "Registration backend" ["http", [
-  Alcotest.test_case "registration page" `Quick page]; "validation", [
+  Alcotest.test_case "registration page" `Quick page;
+  Alcotest.test_case "independent submission rejection" `Quick rejection]; "validation", [
   Alcotest.test_case "required ASCII username" `Quick username;
   Alcotest.test_case "password classes and character length" `Quick password]]

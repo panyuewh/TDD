@@ -105,7 +105,18 @@ let feedback () = Fixture.with_page @@ fun page _ ->
   Locator.fill "" username;
   Expect.to_contain_text "Username is required" user_feedback
 
-let () = Alcotest.run "Registration Chromium" ["form", [
+let bypass () = Fixture.with_page @@ fun page _ ->
+  Locator.fill "bad name" (Page.get_by_label page "Username");
+  Locator.fill "Aa1!xx" (Page.get_by_label page ~exact:true "Password");
+  Expect.to_be_disabled (Page.get_by_role page `Button ~name:"Register");
+  ignore (Page.evaluate page "document.querySelector('form').submit()");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration unsuccessful");
+  Expect.to_contain_text "Username" (Page.locator page "main");
+  Expect.to_be_visible (Page.get_by_role page `Link ~name:"Try again");
+  Alcotest.(check bool) "credential absent from URL" false (String.contains (Page.url page) '?')
+
+let () = Alcotest.run "Registration Chromium" ["http", [
+  Alcotest.test_case "browser validation bypass rejected" `Quick bypass]; "form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated readable requirements" `Quick guidance;
   Alcotest.test_case "show and hide preserves password" `Quick visibility;
