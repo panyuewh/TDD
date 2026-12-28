@@ -69,8 +69,45 @@ let eligibility () = Fixture.with_page @@ fun page _ ->
   Locator.fill "9" username;
   Expect.to_be_enabled register
 
+let feedback () = Fixture.with_page @@ fun page _ ->
+  let username = Page.get_by_label page "Username" in
+  let password = Page.get_by_label page ~exact:true "Password" in
+  let user_feedback = Page.locator page "#username-feedback" in
+  Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" password;
+  Expect.to_have_text "" user_feedback;
+  Expect.to_have_attribute "data-state" ~value:"neutral" (Page.locator page "[data-rule=length]");
+  Locator.fill "bad name" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" username;
+  Expect.to_contain_text "Only ASCII letters and numbers" user_feedback;
+  Alcotest.(check bool) "feedback associated" true
+    (match Locator.get_attribute "aria-describedby" username with
+     | Some ids -> List.mem "username-feedback" (String.split_on_char ' ' ids) | None -> false);
+  Locator.fill "Good1" username;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" username;
+  Expect.to_contain_text "Username looks good" user_feedback;
+  Locator.fill "Aa1!x" password;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Expect.to_have_attribute "data-state" ~value:"missing" (Page.locator page "[data-rule=length]");
+  Expect.to_contain_text "Needed" (Page.locator page "[data-rule=length]");
+  List.iter (fun rule ->
+    let item = Page.locator page ("[data-rule=" ^ rule ^ "]") in
+    Expect.to_have_attribute "data-state" ~value:"met" item;
+    Expect.to_contain_text "Met" item) ["upper"; "lower"; "digit"; "punctuation"];
+  Locator.fill "Aa1!xx" password;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" password;
+  Expect.to_contain_text "Password meets all requirements" (Page.locator page "#password-feedback");
+  Locator.fill "Aa1234" password;
+  Expect.to_have_attribute "data-state" ~value:"missing" (Page.locator page "[data-rule=punctuation]");
+  Locator.fill "" password;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" password;
+  Expect.to_contain_text "Password is required" (Page.locator page "#password-feedback");
+  Locator.fill "" username;
+  Expect.to_contain_text "Username is required" user_feedback
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated readable requirements" `Quick guidance;
   Alcotest.test_case "show and hide preserves password" `Quick visibility;
-  Alcotest.test_case "live eligibility and recovery" `Quick eligibility]]
+  Alcotest.test_case "live eligibility and recovery" `Quick eligibility;
+  Alcotest.test_case "accessible live feedback" `Quick feedback]]
