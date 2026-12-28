@@ -15,6 +15,13 @@ let password () =
      "Aa1 xx"; "Aa1\txx"; "Aa1\nxx"; "Aa1€xx"; "Aa1😀xx"; "Aa1!😀";
      "Aa1!\255xx"; "Aa1!\192\175"; "Aa1!\237\160\128"]
 
-let () = Alcotest.run "Registration backend" ["validation", [
+let page () = Fixture.with_server @@ fun env sw url ->
+  let status, body = Fixture.request env sw url () in
+  Alcotest.(check bool) "HTTP 200" true (status = `OK);
+  Alcotest.(check bool) "form served" true
+    (try ignore (Str.search_forward (Str.regexp_string "Create Account") body 0); true with Not_found -> false)
+
+let () = Alcotest.run "Registration backend" ["http", [
+  Alcotest.test_case "registration page" `Quick page]; "validation", [
   Alcotest.test_case "required ASCII username" `Quick username;
   Alcotest.test_case "password classes and character length" `Quick password]]
