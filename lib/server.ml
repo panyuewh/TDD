@@ -33,7 +33,8 @@ let handler _connection request body =
       let form = Eio.Buf_read.(of_flow ~max_size:1000000 body |> take_all) in
       (match submission form with
        | Error message -> respond `Bad_request "text/html; charset=utf-8" (result_page "Registration unsuccessful" message)
-       | Ok () -> respond `Not_found "text/plain" "Not found")
+       | Ok () -> respond `OK "text/html; charset=utf-8"
+           (result_page "Registration successful" "Your registration has been accepted."))
   | _ -> respond `Not_found "text/plain" "Not found"
 
 let run socket =
