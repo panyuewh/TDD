@@ -40,7 +40,8 @@ let handler _connection request body =
       (match outcome with
        | Error message -> respond `Bad_request "text/html; charset=utf-8"
            (result_page "Registration unsuccessful" message)
-       | Ok () -> respond `Not_implemented "text/plain; charset=utf-8" "Registration pending")
+       | Ok () -> respond `OK "text/html; charset=utf-8"
+           (result_page "Registration successful" "Your registration has been accepted."))
   | _ -> respond `Not_found "text/plain; charset=utf-8" "Not found"
 
 let run socket =
