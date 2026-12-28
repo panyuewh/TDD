@@ -74,9 +74,17 @@ let feedback () = with_page @@ fun page _ ->
   Locator.fill "" pass;
   Expect.to_have_texts ["Not met"; "Not met"; "Not met"; "Not met"; "Not met"] (loc page ".rule-status")
 
+let bypass () = with_page @@ fun page _ ->
+  ignore (Page.evaluate page "() => { document.querySelector('#username').value = 'a_b'; document.querySelector('#password').value = 'Aa1!bc'; document.querySelector('form').submit(); }");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration unsuccessful");
+  Expect.to_be_visible (Page.get_by_role page `Link ~name:"Try again");
+  Alcotest.(check bool) "password not reflected" false
+    (Js.to_bool (Page.evaluate page "() => document.body.textContent.includes('Aa1!bc')"))
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated field requirements" `Quick guidance;
   Alcotest.test_case "password visibility preserves value" `Quick visibility;
   Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility;
-  Alcotest.test_case "live accessible feedback and rule progress" `Quick feedback]]
+  Alcotest.test_case "live accessible feedback and rule progress" `Quick feedback;
+  Alcotest.test_case "server rejects browser bypass" `Quick bypass]]
