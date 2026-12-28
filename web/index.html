@@ -20,6 +20,12 @@
         <label for="password">Password</label>
         <div class="password-field">
           <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-rules" required>
+          <button id="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
         </div>
         <p id="password-hint" class="hint">Use ASCII punctuation such as !, @, #. Whitespace does not count as punctuation.</p>
         <ul id="password-rules">
