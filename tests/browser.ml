@@ -21,6 +21,22 @@ let guidance () = with_page @@ fun page _ ->
     (loc page "#password-rules li .rule-label");
   Expect.to_have_text "Spaces and other whitespace do not count as punctuation." (loc page "#password-hint")
 
+let visibility () = with_page @@ fun page url ->
+  let password = loc page "#password" in
+  Locator.fill "Aa1!bc" password;
+  let toggle = Page.get_by_role page `Button ~name:"Show password" in
+  Expect.to_have_attribute "type" ~value:"button" toggle;
+  Locator.click toggle;
+  Expect.to_have_attribute "type" ~value:"text" password;
+  Expect.to_have_value "Aa1!bc" password;
+  let hide = Page.get_by_role page `Button ~name:"Hide password" in
+  Expect.to_have_attribute "aria-pressed" ~value:"true" hide;
+  Locator.press "Enter" hide;
+  Expect.to_have_attribute "type" ~value:"password" password;
+  Expect.to_have_value "Aa1!bc" password;
+  Alcotest.(check string) "no submission" url (Page.url page)
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
-  Alcotest.test_case "associated field requirements" `Quick guidance]]
+  Alcotest.test_case "associated field requirements" `Quick guidance;
+  Alcotest.test_case "password visibility preserves value" `Quick visibility]]
