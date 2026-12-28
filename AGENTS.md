@@ -6,10 +6,11 @@ Your job is to build reliable software one small feature at a time, using tests 
 
 ## Agent Workflow
 
-- For coding tasks, create separate agents with explicit model selections: Arch for planning and code review, and Dev for implementation and testing.
-- Have Arch plan the next small feature before Dev implements it using the TDD workflow below.
-- Have Arch review Dev's changes after each completed TDD cycle. Have Dev address review findings and rerun the relevant tests before continuing.
-- Keep RED and GREEN commits separate and preserve completed TDD history when addressing review findings.
+- For coding tasks, use the project agent types in `.codex/agents/`: Explorer (`explorer`, GPT-6.3 Astra) for planning, Worker (`worker`, GPT-6.1 Sol) for implementation and testing, and Reviewer (`reviewer`, GPT-6.3 Astra) for code review.
+- Have Explorer read `SPEC.md` and plan all small features together before Worker begins implementation.
+- Have Worker pick one small feature from Explorer's plan and implement it using the TDD workflow below. Complete each cycle before picking the next feature, and continue until all planned features are implemented.
+- Have Reviewer review Worker's changes after all planned small features are implemented and report the findings back to the user. End the workflow after reporting; Worker does not address review findings unless the user requests it.
+- Keep RED and GREEN commits separate and preserve completed TDD history.
 
 Follow the TDD workflow below for each feature.
 
@@ -18,7 +19,7 @@ Follow the TDD workflow below for each feature.
 For each new feature, follow these five steps:
 
 1. **RED — Write a Failing Test**
-   - Choose the next missing behavior from `SPEC.md`.
+   - Choose a missing behavior from the small feature selected from Explorer's plan.
    - Write a focused test for that behavior.
    - Do not change the application code yet.
 
@@ -43,8 +44,8 @@ For each new feature, follow these five steps:
 
 ## Development Rules
 
-- Work autonomously. Choose the features and tests yourself without asking for approval.
-- Use small, logical TDD cycles. Do not decide the number of cycles in advance.
+- Work autonomously. Have Explorer plan the features and Worker choose features and tests from that plan without asking for approval.
+- Use small, logical TDD cycles. Plan all small features upfront, and let each feature's missing behaviors determine the number of cycles needed.
 - Complete each cycle before starting the next. Do not build the entire application at once.
 - Keep RED and GREEN in separate Git commits, numbered sequentially (`TDD-01`, `TDD-02`, etc.).
 - If a new test already passes, choose a missing behavior instead.
