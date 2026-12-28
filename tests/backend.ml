@@ -45,7 +45,18 @@ let rejection () = Test_support.Fixture.with_server @@ fun env sw url ->
     "username=A&username=B&password=Aa1%21bc", "fields";
     "username=A&password=Aa1%21bc&password=Aa1%21bc", "fields"]
 
+let success () = Test_support.Fixture.with_server @@ fun env sw url ->
+  List.iter (fun password ->
+    let body = "username=Az09&password=" ^ password in
+    let status, response = Test_support.Fixture.request env sw (url ^ "/register") ~meth:`POST ~body () in
+    Alcotest.(check bool) "success status" true (status = `OK);
+    Alcotest.(check bool) "confirmation" true (contains response "Registration successful");
+    Alcotest.(check bool) "username not reflected" false (contains response "Az09");
+    Alcotest.(check bool) "password not reflected" false (contains response "Aa1"))
+    ["Aa1%21bc"; "Aa1%2Cbc"; "Aa1%2Bbc"; "Aa1%26bc"; "Aa1%3Dbc"; "Aa1%21%F0%9F%98%80x"]
+
 let () = Alcotest.run "Registration backend" ["validation", [
   Alcotest.test_case "required ASCII username" `Quick username;
   Alcotest.test_case "password complexity and character length" `Quick password];
-  "HTTP", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejection]]
+  "HTTP", [Alcotest.test_case "reject bypassed invalid submissions" `Quick rejection;
+  Alcotest.test_case "valid registration confirmation and form decoding" `Quick success]]

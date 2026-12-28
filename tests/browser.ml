@@ -81,10 +81,22 @@ let bypass () = with_page @@ fun page _ ->
   Alcotest.(check bool) "password not reflected" false
     (Js.to_bool (Page.evaluate page "() => document.body.textContent.includes('Aa1!bc')"))
 
+let success () = with_page @@ fun page _ ->
+  ignore (Page.evaluate page "() => { document.querySelector('#username').value = 'a_b'; document.querySelector('#password').value = 'Aa1!bc'; document.querySelector('form').submit(); }");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration unsuccessful");
+  Locator.click (Page.get_by_role page `Link ~name:"Try again");
+  Locator.fill "Az09" (loc page "#username");
+  Locator.fill "Aa1,bc" (loc page "#password");
+  Locator.click (loc page "#register");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+  Alcotest.(check bool) "credentials not reflected" false
+    (Js.to_bool (Page.evaluate page "() => /Az09|Aa1,bc/.test(document.body.textContent)"))
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated field requirements" `Quick guidance;
   Alcotest.test_case "password visibility preserves value" `Quick visibility;
   Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility;
   Alcotest.test_case "live accessible feedback and rule progress" `Quick feedback;
-  Alcotest.test_case "server rejects browser bypass" `Quick bypass]]
+  Alcotest.test_case "server rejects browser bypass" `Quick bypass;
+  Alcotest.test_case "successful registration after correction" `Quick success]]
