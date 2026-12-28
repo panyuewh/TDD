@@ -12,4 +12,15 @@ let initial () = with_page @@ fun page _ ->
   Expect.to_have_attribute "action" ~value:"/register" (loc page "form");
   Expect.to_be_disabled (Page.get_by_role page `Button ~name:"Register")
 
-let () = Alcotest.run "Registration Chromium" ["form", [Alcotest.test_case "initial accessible form" `Quick initial]]
+let guidance () = with_page @@ fun page _ ->
+  Expect.to_have_attribute "aria-describedby" ~value:"username-hint username-feedback" (loc page "#username");
+  Expect.to_have_attribute "aria-describedby" ~value:"password-hint password-rules" (loc page "#password");
+  Expect.to_have_text "Only ASCII letters (A–Z, a–z) and numbers (0–9). No spaces." (loc page "#username-hint");
+  Expect.to_have_texts ["At least 6 characters"; "One uppercase letter (A–Z)";
+    "One lowercase letter (a–z)"; "One number (0–9)"; "One ASCII punctuation character, such as !, @ or #"]
+    (loc page "#password-rules li .rule-label");
+  Expect.to_have_text "Spaces and other whitespace do not count as punctuation." (loc page "#password-hint")
+
+let () = Alcotest.run "Registration Chromium" ["form", [
+  Alcotest.test_case "initial accessible form" `Quick initial;
+  Alcotest.test_case "associated field requirements" `Quick guidance]]
