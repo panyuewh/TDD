@@ -1,38 +1,21 @@
-# Force AI to Follow TDD - AI Assisted Development You Can Actually Trust
+# OCaml Registration
 
-Build apps with Codex (or any other agent) using Test-Driven Development (TDD).
-This version uses OCaml, Eio, and cohttp-eio with HTML, CSS, and vanilla JavaScript.
+A responsive registration form built with OCaml, Eio, and cohttp-eio, plus HTML,
+CSS, and minimal vanilla JavaScript. Its layout follows `wireframe.png`.
 
-The registration form checks usernames and passwords in the browser and again
-on the server. A successful submission shows a confirmation. The demo does not
-store credentials or create persistent accounts.
+Usernames require ASCII letters and numbers only. Passwords require at least
+six characters, including an ASCII uppercase letter, lowercase letter, number,
+and punctuation character. Whitespace does not count as punctuation. The browser
+updates field feedback and enables Register only when both fields are valid.
+The server independently validates every submission and returns a confirmation
+or a helpful rejection page. Credentials are never stored or shown in responses.
+This demonstration has no database, account persistence, or login system.
 
-With dependencies installed, run `dune exec app` and open
-[http://127.0.0.1:5000](http://127.0.0.1:5000).
+## Requirements and Setup
 
-## Repository Files
-
-- `starter_files/` — the OCaml and Python starter materials.
-- `bin/`, `lib/`, and `web/` — the completed OCaml application.
-- `tests/` — backend and real Chromium browser tests.
-
-The TDD workflow in `AGENTS.md` is reusable. Adjust the specification, dependencies,
-prompt, and wireframe for your own project.
-
-## Starter Files Explained
-
-- `AGENTS.md` — instructions the agent follows to develop using TDD.
-- `SPEC.md` — what the application should do and how it should behave.
-- `starter_files/OCaml/PROMPT.md` — the initial prompt to send to Codex.
-- `wireframe.png` — a visual reference for the application's layout.
-- `dune-project` — the OCaml package dependencies.
-- `dune-workspace` — enables Dune's integrated package management.
-
-## Try It Yourself
-
-### 1. Set Up Your Environment
-
-Use OCaml 5.2+, Dune 3.21+, and Node.js 20+ on Linux x86-64. From the project root, run:
+Use OCaml 5.2+, Dune 3.21+, Node.js 20+, and a Linux display for the headed
+Chromium prerequisite test. This checkout reuses the installed OCaml 5.5.2
+compiler; no compiler download or compilation is required.
 
 ```sh
 ALL_PROXY=socks5h://127.0.0.1:1080 \
@@ -41,96 +24,82 @@ HTTP_PROXY=socks5h://127.0.0.1:1080 dune build @pkg-install
 ./tools/setup-browser.sh
 ```
 
-Dune manages the OCaml packages. The setup script reuses cached copies of
-Playwright driver 1.65.0 and Chromium 158.0.8127.18 (revision 1254). It downloads
-missing files through the local SOCKS proxy using `curl`, `tar`, and `unzip`,
-then verifies a headed browser session. The setup check and complete suite
-require a display. On a server, use `xvfb-run -a ./tools/setup-browser.sh`
-and `xvfb-run -a dune runtest --force`.
+Dependencies are declared in `dune-project` and installed through Dune's
+integrated package manager enabled in `dune-workspace`. The local compiler pin
+runs the installed compiler's `share/ocaml/clone` script. A different compatible
+compiler installation needs a matching version in the pin and
+`tools/system-compiler/reuse.sh`, plus that clone script.
 
-This checkout reuses the existing OCaml 5.5.2 installation through the local
-`tools/system-compiler` Dune pin. Its install script discovers `ocamlc` on `PATH`,
-checks its version, and copies the compiler using its `share/ocaml/clone` script.
-It never downloads or recompiles OCaml. For another compatible installation,
-update the pin's compiler version in `dune-project` and the matching version check
-in `tools/system-compiler/reuse.sh`; that installation must provide the clone script.
-
-### 2. Initialize Git
-
-For a new project:
+The setup script checks Node, reuses cached Playwright driver 1.65.0 and Chromium
+158.0.8127.18 (revision 1254), or downloads missing copies through the SOCKS proxy.
+It then runs an OCaml Alcotest check and a real **headed** Chromium session.
+Missing prerequisites fail the test suite. On a server without a display, use:
 
 ```sh
-git init
-git add .
-git commit -m "Initialize TDD Workflow"
+xvfb-run -a ./tools/setup-browser.sh
 ```
 
-Git tracks each RED and GREEN step. Keep the existing history in this repository.
-
-### 3. Build the App with Codex
+## Launch
 
 ```sh
-codex
+dune exec app
 ```
 
-Copy the contents of `starter_files/OCaml/PROMPT.md` and send them to Codex.
-The agent builds the application autonomously, following `AGENTS.md` and `SPEC.md`.
+Open http://127.0.0.1:5000. Press Ctrl+C to stop the application.
 
-### 4. Run the Tests
+## Tests
 
-- **Backend tests (Alcotest):** Test server validation and registration responses.
-- **Browser tests (OCaml Playwright):** Test the application in real Chromium.
-
-```sh
-dune build
-
-# Backend tests
-dune exec tests/backend.exe -- --verbose
-
-# Browser tests, including the Chromium prerequisite check
-dune exec tests/prerequisite.exe -- --verbose
-dune exec tests/browser.exe -- --verbose
-```
-
-Run the complete build and test suite with verbose output:
+Build and run the entire suite, with verbose Alcotest results:
 
 ```sh
 dune build --display verbose
 dune runtest --force --display verbose
 ```
 
-The complete suite prints verbose Alcotest results, verifies the OCaml runtime and a real
-headed Chromium session, and runs registration tests in headless Chromium.
-Missing runtime or browser prerequisites fail the suite.
+The forced suite runs backend validation and direct HTTP tests, a real headed
+Chromium prerequisite session, and registration browser tests in real Chromium.
+Browser tests start an Eio/cohttp-eio server on an ephemeral loopback port, check
+HTTP readiness, and close their browser/context/server even on failure. They
+cover labels, guidance, password visibility, eligibility, feedback, bypassed
+validation, confirmation, keyboard focus, touch targets, and four viewport sizes.
 
-To watch all registration tests in headed Chromium:
+Use `xvfb-run -a dune runtest --force --display verbose` without a desktop display.
+To watch the registration browser tests as well:
 
 ```sh
 REGISTRATION_HEADED=1 dune runtest --force --display verbose
 ```
 
-Browser tests start the Eio/cohttp-eio application on an ephemeral local port and
-close the server and browser even when a test fails. To keep the screenshots
-outside Dune's test sandbox, run the browser executable from the project root:
+Individual verbose runners:
 
 ```sh
+dune exec tests/backend.exe -- --verbose
+dune exec tests/prerequisite.exe -- --verbose
 dune exec tests/browser.exe -- --verbose
 ```
 
-The browser tests save `desktop.png`, `mobile.png`, `narrow.png`, and
-`wireframe-viewport.png`, plus a matching `confirmation-` image for each size
-and `feedback-mobile.png` for live field validation. Git ignores these files.
+Running the browser executable from the project root saves initial, feedback,
+and confirmation screenshots for desktop, wireframe, mobile, and narrow mobile
+sizes in ignored `test-results/`. Dune's forced suite also captures screenshots
+inside its temporary test sandbox. Build artifacts, browser runtimes, and test
+outputs stay out of Git.
 
-To see the complete TDD development history:
+## Project and TDD History
+
+- `lib/` — validation, Eio HTTP handlers, and generated embedded frontend assets.
+- `bin/` — the `app` executable.
+- `web/` — HTML template, CSS, and JavaScript.
+- `tests/` — Alcotest backend tests and OCaml Playwright browser tests.
+- `tools/` — compiler reuse and browser prerequisite setup.
+- `starter_files/` — preserved reference materials, excluded from Dune builds.
+
+Development follows `AGENTS.md`: Explorer plans, Worker implements one small
+feature at a time with separate failing RED and passing GREEN commits, and
+Reviewer reviews completed work. All previous history is preserved; this build
+adds cycles `TDD-81` through `TDD-90`.
+
+Show the complete ordered history:
 
 ```sh
 git log --oneline --reverse
 ```
-
-### 5. Launch the App
-
-```sh
-dune exec app
-```
-
-Open http://127.0.0.1:5000 in your browser. Press Ctrl+C to stop.
