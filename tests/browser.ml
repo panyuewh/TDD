@@ -115,8 +115,26 @@ let bypass () = Fixture.with_page @@ fun page _ ->
   Expect.to_be_visible (Page.get_by_role page `Link ~name:"Try again");
   Alcotest.(check bool) "credential absent from URL" false (String.contains (Page.url page) '?')
 
+let confirmation () = Fixture.with_page @@ fun page _ ->
+  Locator.fill "bad name" (Page.get_by_label page "Username");
+  Locator.fill "Aa1!xx" (Page.get_by_label page ~exact:true "Password");
+  ignore (Page.evaluate page "document.querySelector('form').submit()");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration unsuccessful");
+  Locator.click (Page.get_by_role page `Link ~name:"Try again");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Create Account");
+  Locator.fill "Alice123" (Page.get_by_label page "Username");
+  Locator.fill "Aa1+xx" (Page.get_by_label page ~exact:true "Password");
+  Locator.click (Page.get_by_role page `Button ~name:"Register");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+  Expect.to_contain_text "accepted" (Page.locator page "main");
+  let text = Option.value ~default:"" (Locator.text_content (Page.locator page "body")) in
+  Alcotest.(check bool) "no username reflected" false (String.contains text '3');
+  Alcotest.(check bool) "no password reflected" false (String.contains text '+');
+  Alcotest.(check bool) "credentials not in URL" false (String.contains (Page.url page) '?')
+
 let () = Alcotest.run "Registration Chromium" ["http", [
-  Alcotest.test_case "browser validation bypass rejected" `Quick bypass]; "form", [
+  Alcotest.test_case "browser validation bypass rejected" `Quick bypass;
+  Alcotest.test_case "retry and successful registration" `Quick confirmation]; "form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated readable requirements" `Quick guidance;
   Alcotest.test_case "show and hide preserves password" `Quick visibility;

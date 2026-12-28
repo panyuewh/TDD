@@ -59,8 +59,19 @@ let rejection () = Fixture.with_server @@ fun env sw url ->
   let status, _ = Fixture.request env sw url () in
   Alcotest.(check bool) "server still available" true (status = `OK)
 
+let confirmation () = Fixture.with_server @@ fun env sw url ->
+  List.iter (fun password ->
+    let body = "username=Alice123&password=" ^ Uri.pct_encode password in
+    let status, response = Fixture.request env sw (url ^ "/register") ~meth:`POST ~body () in
+    Alcotest.(check bool) "valid HTTP 200" true (status = `OK);
+    Alcotest.(check bool) "clear confirmation" true (contains "Registration successful" response);
+    Alcotest.(check bool) "no username reflection" false (contains "Alice123" response);
+    Alcotest.(check bool) "no password reflection" false (contains password response))
+    ["Aa1!xx"; "Aa1+xx"; "Aa1&xx"; "Aa1=xx"; "Aa1,xx"; "Aa1! x"; "Aa1!😀x"]
+
 let () = Alcotest.run "Registration backend" ["http", [
   Alcotest.test_case "registration page" `Quick page;
-  Alcotest.test_case "independent submission rejection" `Quick rejection]; "validation", [
+  Alcotest.test_case "independent submission rejection" `Quick rejection;
+  Alcotest.test_case "valid submission confirmation" `Quick confirmation]; "validation", [
   Alcotest.test_case "required ASCII username" `Quick username;
   Alcotest.test_case "password classes and character length" `Quick password]]
