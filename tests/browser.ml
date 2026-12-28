@@ -36,7 +36,27 @@ let visibility () = with_page @@ fun page url ->
   Expect.to_have_value "Aa1!bc" password;
   Alcotest.(check string) "no submission" (url ^ "/") (Page.url page)
 
+let eligibility () = with_page @@ fun page _ ->
+  let user = loc page "#username" and pass = loc page "#password" and button = loc page "#register" in
+  Locator.fill "Az09" user;
+  Expect.to_be_disabled button;
+  Locator.fill "Aa1!bc" pass;
+  Expect.to_be_enabled button;
+  List.iter (fun value -> Locator.fill value user; Expect.to_be_disabled button)
+    [""; "a b"; "a_b"; "a,b"; "é"];
+  Locator.fill "A" user;
+  Expect.to_be_enabled button;
+  List.iter (fun value -> Locator.fill value pass; Expect.to_be_disabled button)
+    [""; "Aa1!b"; "aa1!bc"; "AA1!BC"; "Aaa!bc"; "Aa123b"; "Aa1 bc"; "Aa1😀bc"; "Aa1!😀"];
+  List.iter (fun value -> Locator.fill value pass; Expect.to_be_enabled button)
+    ["Aa1!bc"; "Aa1,bc"; "Aa1+bc"; "Aa1!😀x"; "Aa1! x"];
+  Locator.fill "" user;
+  Expect.to_be_disabled button;
+  Locator.fill "0" user;
+  Expect.to_be_enabled button
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated field requirements" `Quick guidance;
-  Alcotest.test_case "password visibility preserves value" `Quick visibility]]
+  Alcotest.test_case "password visibility preserves value" `Quick visibility;
+  Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility]]
