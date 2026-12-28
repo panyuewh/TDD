@@ -8,7 +8,7 @@
 (executable
  (name backend)
  (modules backend)
- (libraries registration alcotest))
+ (libraries registration alcotest test_support))
 (rule
  (alias runtest)
  (action (run %{exe:backend.exe} --verbose)))
