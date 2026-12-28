@@ -13,13 +13,22 @@
     <form method="post" action="/register">
       <div class="field">
         <label for="username">Username</label>
-        <input id="username" name="username" autocomplete="username" required>
+        <input id="username" name="username" autocomplete="username" aria-describedby="username-hint" required>
+        <p id="username-hint" class="hint">Only ASCII letters and numbers (A–Z, a–z, 0–9). No spaces.</p>
       </div>
       <div class="field">
         <label for="password">Password</label>
         <div class="password-field">
-          <input id="password" name="password" type="password" autocomplete="new-password" required>
+          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-rules" required>
         </div>
+        <p id="password-hint" class="hint">Use ASCII punctuation such as !, @, #. Whitespace does not count as punctuation.</p>
+        <ul id="password-rules">
+          <li data-rule="length">At least 6 characters</li>
+          <li data-rule="upper">One uppercase letter (A–Z)</li>
+          <li data-rule="lower">One lowercase letter (a–z)</li>
+          <li data-rule="digit">One number (0–9)</li>
+          <li data-rule="punctuation">One ASCII punctuation character</li>
+        </ul>
       </div>
       <button class="register" type="submit" disabled>Register</button>
     </form>
