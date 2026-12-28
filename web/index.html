@@ -13,13 +13,14 @@
     <form method="post" action="/register">
       <div class="field">
         <label for="username">Username</label>
-        <input id="username" name="username" autocomplete="username" aria-describedby="username-hint" required>
+        <input id="username" name="username" autocomplete="username" aria-describedby="username-hint" aria-invalid="false" required>
         <p id="username-hint" class="hint">Only ASCII letters and numbers (A–Z, a–z, 0–9). No spaces.</p>
+        <p id="username-feedback" class="feedback" role="status"></p>
       </div>
       <div class="field">
         <label for="password">Password</label>
         <div class="password-field">
-          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-rules" required>
+          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-rules" aria-invalid="false" required>
           <button id="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
@@ -29,12 +30,13 @@
         </div>
         <p id="password-hint" class="hint">Use ASCII punctuation such as !, @, #. Whitespace does not count as punctuation.</p>
         <ul id="password-rules">
-          <li data-rule="length">At least 6 characters</li>
-          <li data-rule="upper">One uppercase letter (A–Z)</li>
-          <li data-rule="lower">One lowercase letter (a–z)</li>
-          <li data-rule="digit">One number (0–9)</li>
-          <li data-rule="punctuation">One ASCII punctuation character</li>
+          <li data-rule="length" data-state="neutral">At least 6 characters <span class="rule-status"></span></li>
+          <li data-rule="upper" data-state="neutral">One uppercase letter (A–Z) <span class="rule-status"></span></li>
+          <li data-rule="lower" data-state="neutral">One lowercase letter (a–z) <span class="rule-status"></span></li>
+          <li data-rule="digit" data-state="neutral">One number (0–9) <span class="rule-status"></span></li>
+          <li data-rule="punctuation" data-state="neutral">One ASCII punctuation character <span class="rule-status"></span></li>
         </ul>
+        <p id="password-feedback" class="feedback" role="status"></p>
       </div>
       <button class="register" type="submit" disabled>Register</button>
     </form>
