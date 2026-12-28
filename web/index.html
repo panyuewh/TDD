@@ -13,13 +13,23 @@
     <form method="post" action="/register">
       <div class="field">
         <label for="username">Username</label>
-        <input id="username" name="username" autocomplete="username" required>
+        <input id="username" name="username" autocomplete="username" aria-describedby="username-hint username-feedback" required>
+        <p id="username-hint" class="hint">Only ASCII letters (A–Z, a–z) and numbers (0–9). No spaces.</p>
+        <p id="username-feedback" class="feedback" aria-live="polite"></p>
       </div>
       <div class="field">
         <label for="password">Password</label>
         <div class="password-control">
-          <input id="password" name="password" type="password" autocomplete="new-password" required>
+          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-rules" required>
         </div>
+        <p id="password-hint" class="hint">Spaces and other whitespace do not count as punctuation.</p>
+        <ul id="password-rules">
+          <li><span class="rule-marker" aria-hidden="true">○</span> <span class="rule-label">At least 6 characters</span></li>
+          <li><span class="rule-marker" aria-hidden="true">○</span> <span class="rule-label">One uppercase letter (A–Z)</span></li>
+          <li><span class="rule-marker" aria-hidden="true">○</span> <span class="rule-label">One lowercase letter (a–z)</span></li>
+          <li><span class="rule-marker" aria-hidden="true">○</span> <span class="rule-label">One number (0–9)</span></li>
+          <li><span class="rule-marker" aria-hidden="true">○</span> <span class="rule-label">One ASCII punctuation character, such as !, @ or #</span></li>
+        </ul>
       </div>
       <button id="register" type="submit" disabled>Register</button>
     </form>
