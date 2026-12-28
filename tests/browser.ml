@@ -27,6 +27,24 @@ let guidance () = Fixture.with_page @@ fun page _ ->
   Locator.fill "Aa1!xx" (Page.get_by_label page "Password");
   Expect.to_be_visible (Page.locator page "#password-rules")
 
+let visibility () = Fixture.with_page @@ fun page url ->
+  let password = Page.get_by_label page "Password" in
+  Locator.fill "Aa1!xx" password;
+  let toggle = Page.get_by_role page `Button ~name:"Show password" in
+  Expect.to_have_attribute "type" ~value:"button" toggle;
+  Expect.to_have_attribute "aria-pressed" ~value:"false" toggle;
+  Locator.click toggle;
+  Expect.to_have_attribute "type" ~value:"text" password;
+  let toggle = Page.get_by_role page `Button ~name:"Hide password" in
+  Expect.to_have_attribute "aria-pressed" ~value:"true" toggle;
+  Alcotest.(check string) "value retained when shown" "Aa1!xx" (Locator.input_value password);
+  Locator.press "Space" toggle;
+  Expect.to_have_attribute "type" ~value:"password" password;
+  Expect.to_have_attribute "aria-pressed" ~value:"false" (Page.get_by_role page `Button ~name:"Show password");
+  Alcotest.(check string) "value retained when hidden" "Aa1!xx" (Locator.input_value password);
+  Alcotest.(check string) "no submission" url (Page.url page)
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
-  Alcotest.test_case "associated readable requirements" `Quick guidance]]
+  Alcotest.test_case "associated readable requirements" `Quick guidance;
+  Alcotest.test_case "show and hide preserves password" `Quick visibility]]
