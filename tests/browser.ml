@@ -92,6 +92,36 @@ let success () = with_page @@ fun page _ ->
   Alcotest.(check bool) "credentials not reflected" false
     (Js.to_bool (Page.evaluate page "() => /Az09|Aa1,bc/.test(document.body.textContent)"))
 
+let screenshot page path =
+  let output = open_out_bin path in
+  Fun.protect ~finally:(fun () -> close_out output) (fun () ->
+    output_string output (Page.screenshot ~full_page:true page))
+
+let layout width height name () = with_page ~viewport:(width,height) @@ fun page _ ->
+  let check description expression = Alcotest.(check bool) description true
+    (Js.to_bool (Page.evaluate page expression)) in
+  check "no horizontal overflow" "() => document.documentElement.scrollWidth <= innerWidth";
+  check "constrained centered card" "() => { const r=document.querySelector('.card').getBoundingClientRect(); return r.width <= 560 && Math.abs(r.left+r.width/2-innerWidth/2) < 2; }";
+  check "touch-sized controls" "() => ['#username','#password','#toggle-password','#register'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.height>=44 && r.width>=44;})";
+  check "eye inside password field" "() => {const p=document.querySelector('#password').getBoundingClientRect(),t=document.querySelector('#toggle-password').getBoundingClientRect();return t.left>=p.left && t.right<=p.right && t.top>=p.top && t.bottom<=p.bottom;}";
+  check "full-width Register below requirements" "() => {const b=document.querySelector('#register').getBoundingClientRect(),u=document.querySelector('#username').getBoundingClientRect(),r=document.querySelector('#password-rules').getBoundingClientRect();return Math.abs(b.width-u.width)<2 && b.top>=r.bottom;}";
+  Locator.press "Tab" (loc page "body");
+  Expect.to_be_focused (loc page "#username");
+  check "visible keyboard focus" "() => {const s=getComputedStyle(document.activeElement);return s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>=2;}";
+  if not (Sys.file_exists "test-results") then Sys.mkdir "test-results" 0o755;
+  screenshot page ("test-results/" ^ name ^ ".png");
+  Locator.fill "a_b" (loc page "#username");
+  Locator.fill "Aa1" (loc page "#password");
+  check "feedback fits viewport" "() => document.documentElement.scrollWidth <= innerWidth";
+  screenshot page ("test-results/feedback-" ^ name ^ ".png");
+  Locator.fill "Az09" (loc page "#username");
+  Locator.fill "Aa1!bc" (loc page "#password");
+  Locator.click (loc page "#register");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+  check "confirmation fits viewport" "() => document.documentElement.scrollWidth <= innerWidth";
+  check "confirmation card centered" "() => {const r=document.querySelector('.card').getBoundingClientRect();return r.width<=560 && Math.abs(r.left+r.width/2-innerWidth/2)<2;}";
+  screenshot page ("test-results/confirmation-" ^ name ^ ".png")
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated field requirements" `Quick guidance;
@@ -99,4 +129,9 @@ let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility;
   Alcotest.test_case "live accessible feedback and rule progress" `Quick feedback;
   Alcotest.test_case "server rejects browser bypass" `Quick bypass;
-  Alcotest.test_case "successful registration after correction" `Quick success]]
+  Alcotest.test_case "successful registration after correction" `Quick success];
+  "layout", [
+  Alcotest.test_case "desktop" `Quick (layout 1280 900 "desktop");
+  Alcotest.test_case "wireframe viewport" `Quick (layout 701 948 "wireframe");
+  Alcotest.test_case "mobile" `Quick (layout 390 844 "mobile");
+  Alcotest.test_case "narrow mobile" `Quick (layout 320 740 "narrow")]]
