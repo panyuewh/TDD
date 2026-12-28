@@ -1,0 +1,11 @@
+(test
+ (name prerequisite)
+ (modules prerequisite)
+ (libraries alcotest eio_main playwright unix)
+ (action (run %{test} --verbose)))
+
+(test
+ (name backend)
+ (modules backend)
+ (libraries registration alcotest)
+ (action (run %{test} --verbose)))
