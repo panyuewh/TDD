@@ -5,3 +5,10 @@
 (rule
  (alias runtest)
  (action (run %{exe:prerequisite.exe} --verbose)))
+(executable
+ (name backend)
+ (modules backend)
+ (libraries registration alcotest))
+(rule
+ (alias runtest)
+ (action (run %{exe:backend.exe} --verbose)))
