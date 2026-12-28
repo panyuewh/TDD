@@ -132,7 +132,76 @@ let confirmation () = Fixture.with_page @@ fun page _ ->
   Alcotest.(check bool) "no password reflected" false (String.contains text '+');
   Alcotest.(check bool) "credentials not in URL" false (String.contains (Page.url page) '?')
 
-let () = Alcotest.run "Registration Chromium" ["http", [
+let check_js page label script =
+  Alcotest.(check bool) label true (Page.evaluate page script |> Js.to_bool)
+
+let screenshot page name =
+  if not (Sys.file_exists "test-results") then Unix.mkdir "test-results" 0o755;
+  let channel = open_out_bin ("test-results/" ^ name ^ ".png") in
+  Fun.protect ~finally:(fun () -> close_out channel) @@ fun () ->
+  output_string channel (Page.screenshot ~full_page:true page)
+
+let responsive name viewport () = Fixture.with_page ~viewport @@ fun page _ ->
+  check_js page "centered constrained card" {|(() => {
+    const r = document.querySelector('main').getBoundingClientRect();
+    return r.width <= 600 && Math.abs((r.left+r.right)/2-innerWidth/2) < 2;
+  })()|};
+  check_js page "aligned wide inputs and button" {|(() => {
+    const u = document.querySelector('#username').getBoundingClientRect();
+    const p = document.querySelector('#password').getBoundingClientRect();
+    const b = document.querySelector('.register').getBoundingClientRect();
+    return u.width >= 200 && Math.abs(u.width-p.width) < 2 && Math.abs(u.width-b.width) < 2 &&
+      u.height >= 44 && p.height >= 44 && b.height >= 44 && b.top > p.bottom;
+  })()|};
+  check_js page "inline eye touch target" {|(() => {
+    const p = document.querySelector('#password').getBoundingClientRect();
+    const b = document.querySelector('#password-toggle').getBoundingClientRect();
+    return b.width >= 44 && b.height >= 44 && b.right <= p.right && b.left > p.left+p.width/2 &&
+      b.top >= p.top && b.bottom <= p.bottom;
+  })()|};
+  let no_overflow () = check_js page "no horizontal overflow" "document.documentElement.scrollWidth <= innerWidth" in
+  no_overflow ();
+  screenshot page (name ^ "-initial");
+  Keyboard.press (Page.keyboard page) "Tab";
+  Expect.to_be_focused (Page.get_by_label page "Username");
+  check_js page "visible keyboard focus" {|(() => {
+    const s = getComputedStyle(document.activeElement);
+    return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2;
+  })()|};
+  Locator.fill "Good1" (Page.get_by_label page "Username");
+  Keyboard.press (Page.keyboard page) "Tab";
+  let password = Page.get_by_label page ~exact:true "Password" in
+  Expect.to_be_focused password;
+  Locator.fill "Aa1xx" password;
+  no_overflow ();
+  screenshot page (name ^ "-feedback");
+  Locator.fill "Aa1!xx" password;
+  Keyboard.press (Page.keyboard page) "Tab";
+  Expect.to_be_focused (Page.get_by_role page `Button ~name:"Show password");
+  Keyboard.press (Page.keyboard page) "Tab";
+  let register = Page.get_by_role page `Button ~name:"Register" in
+  Expect.to_be_focused register;
+  Locator.press "Enter" register;
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration successful");
+  no_overflow ();
+  check_js page "readable constrained result" {|(() => {
+    const r = document.querySelector('main').getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth && r.width <= 600 &&
+      document.querySelector('a').getBoundingClientRect().height >= 44;
+  })()|};
+  screenshot page (name ^ "-confirmation");
+  Locator.click (Page.get_by_role page `Link ~name:"Try again");
+  Locator.fill "bad name" (Page.get_by_label page "Username");
+  ignore (Page.evaluate page "document.querySelector('form').submit()");
+  Expect.to_be_visible (Page.get_by_role page `Heading ~name:"Registration unsuccessful");
+  no_overflow ();
+  screenshot page (name ^ "-rejection")
+
+let () = Alcotest.run "Registration Chromium" ["layout", [
+  Alcotest.test_case "desktop" `Quick (responsive "desktop" (1280,900));
+  Alcotest.test_case "wireframe" `Quick (responsive "wireframe" (701,948));
+  Alcotest.test_case "mobile" `Quick (responsive "mobile" (390,844));
+  Alcotest.test_case "narrow mobile" `Quick (responsive "narrow" (320,740))]; "http", [
   Alcotest.test_case "browser validation bypass rejected" `Quick bypass;
   Alcotest.test_case "retry and successful registration" `Quick confirmation]; "form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
