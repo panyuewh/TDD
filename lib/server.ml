@@ -3,7 +3,12 @@ let respond status content_type body =
     ~headers:(Http.Header.of_list ["content-type", content_type; "cache-control", "no-store"])
     ~body ()
 
-let handler _connection _request _body = respond `OK "text/html; charset=utf-8" ""
+let handler _connection request _body =
+  match Http.Request.meth request, Http.Request.resource request with
+  | `GET, "/" -> respond `OK "text/html; charset=utf-8" Assets.html
+  | `GET, "/style.css" -> respond `OK "text/css; charset=utf-8" Assets.css
+  | `GET, "/app.js" -> respond `OK "text/javascript; charset=utf-8" Assets.js
+  | _ -> respond `Not_found "text/plain; charset=utf-8" "Not found"
 
 let run socket =
   Cohttp_eio.Server.run socket (Cohttp_eio.Server.make ~callback:handler ())

@@ -1,0 +1,5 @@
+let () = Eio_main.run @@ fun env -> Eio.Switch.run @@ fun sw ->
+  let socket = Eio.Net.listen env#net ~sw ~reuse_addr:true ~backlog:32
+    (`Tcp (Eio.Net.Ipaddr.V4.loopback, 5000)) in
+  Printf.printf "Registration: http://127.0.0.1:5000\n%!";
+  Registration.Server.run socket
