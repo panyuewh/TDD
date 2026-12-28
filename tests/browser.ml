@@ -55,8 +55,28 @@ let eligibility () = with_page @@ fun page _ ->
   Locator.fill "0" user;
   Expect.to_be_enabled button
 
+let feedback () = with_page @@ fun page _ ->
+  let user = loc page "#username" and pass = loc page "#password" in
+  Expect.to_have_text "" (loc page "#username-feedback");
+  Locator.fill "a_b" user;
+  Expect.to_have_attribute "aria-invalid" ~value:"true" user;
+  Expect.to_have_text "Use only ASCII letters and numbers, without spaces." (loc page "#username-feedback");
+  Locator.fill "Ab9" user;
+  Expect.to_have_attribute "aria-invalid" ~value:"false" user;
+  Expect.to_have_text "Username looks good." (loc page "#username-feedback");
+  Locator.fill "" user;
+  Expect.to_have_text "Username is required." (loc page "#username-feedback");
+  Locator.fill "A" pass;
+  Expect.to_have_texts ["Not met"; "Met"; "Not met"; "Not met"; "Not met"] (loc page ".rule-status");
+  Locator.fill "Aa1!bc" pass;
+  Expect.to_have_texts ["Met"; "Met"; "Met"; "Met"; "Met"] (loc page ".rule-status");
+  Expect.to_have_attribute "aria-invalid" ~value:"false" pass;
+  Locator.fill "" pass;
+  Expect.to_have_texts ["Not met"; "Not met"; "Not met"; "Not met"; "Not met"] (loc page ".rule-status")
+
 let () = Alcotest.run "Registration Chromium" ["form", [
   Alcotest.test_case "initial accessible form" `Quick initial;
   Alcotest.test_case "associated field requirements" `Quick guidance;
   Alcotest.test_case "password visibility preserves value" `Quick visibility;
-  Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility]]
+  Alcotest.test_case "live Register eligibility and recovery" `Quick eligibility;
+  Alcotest.test_case "live accessible feedback and rule progress" `Quick feedback]]
