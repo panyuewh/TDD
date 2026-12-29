@@ -1,0 +1,10 @@
+(library (name registration) (libraries eio cohttp-eio uri))
+
+(rule
+ (targets assets.ml)
+ (deps ../web/index.html ../web/style.css ../web/app.js)
+ (action (with-stdout-to assets.ml
+  (progn
+   (echo "let html = {asset|") (cat ../web/index.html) (echo "|asset}")
+   (echo "let css = {asset|") (cat ../web/style.css) (echo "|asset}")
+   (echo "let js = {asset|") (cat ../web/app.js) (echo "|asset}")))))

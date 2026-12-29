@@ -7,9 +7,9 @@ Your job is to build reliable software one small feature at a time, using tests 
 ## Agent Workflow
 
 - For coding tasks, use the project agent types in `.codex/agents/`: Explorer (`explorer`, GPT-6.3 Astra) for planning, Worker (`worker`, GPT-6.1 Sol) for implementation and testing, and Reviewer (`reviewer`, GPT-6.3 Astra) for code review.
-- Have Explorer read `SPEC.md` and plan all small features together before Worker begins implementation.
-- Have Worker pick one small feature from Explorer's plan and implement it using the TDD workflow below. Complete each cycle before picking the next feature, and continue until all planned features are implemented.
-- Have Reviewer review Worker's changes after all planned small features are implemented and report the findings back to the user. End the workflow after reporting; Worker does not address review findings unless the user requests it.
+- Have Explorer read the specific GitHub issue assigned to the task, inspect the relevant code and tests, and plan all small features for that issue together before Worker begins implementation. After planning, post findings and the complete plan as a comment under the corresponding issue. The comment's first line must be exactly `[FROM: Explorer] [TO: Worker]`, followed by the findings and plan.
+- Have Worker read the findings and plan from the comment beginning with `[FROM: Explorer] [TO: Worker]` under the corresponding issue. That comment is the sole basis for deciding what changes to make; do not add changes based on other sources. Pick one small feature from that plan and implement it using the TDD workflow below. Complete each cycle before picking the next feature, and continue until all planned features are implemented. After completing the TDD workflow and final verification locally, post a comment under the corresponding issue. The comment's first line must be exactly `[FROM: Worker] [TO: Reviewer]`, followed by the changed file list, a summary of major changes, the kinds of tests run, and their results, including any failures or environment problems.
+- Have Reviewer read all comments under the corresponding issue and combine that context with `git diff` for the complete issue changes to review Worker's implementation after all planned small features are implemented. Report every problem found and suggested changes, with file and line references where applicable, back to the user. If no problems are found, say so and identify any verification gaps. End the workflow after reporting; Worker does not address review findings unless the user requests it.
 - Keep RED and GREEN commits separate and preserve completed TDD history.
 
 Follow the TDD workflow below for each feature.
@@ -44,7 +44,7 @@ For each new feature, follow these five steps:
 
 ## Development Rules
 
-- Work autonomously. Have Explorer plan the features and Worker choose features and tests from that plan without asking for approval.
+- Work autonomously. Have Explorer plan the assigned issue's features and post the plan in its handoff comment, and Worker choose features and tests only from that comment without asking for approval.
 - Use small, logical TDD cycles. Plan all small features upfront, and let each feature's missing behaviors determine the number of cycles needed.
 - Complete each cycle before starting the next. Do not build the entire application at once.
 - Keep RED and GREEN in separate Git commits, numbered sequentially (`TDD-01`, `TDD-02`, etc.).
